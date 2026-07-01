@@ -17,6 +17,8 @@ type FormItem = {
   total_amount: string;
 };
 
+type SubmitAction = "save" | "save-and-excel";
+
 const emptyItem: FormItem = {
   material: "Lengan Pendek microfiber",
   size: "S",
@@ -59,7 +61,7 @@ export default function OrderForm() {
   });
 
   const [items, setItems] = useState<FormItem[]>([{ ...emptyItem }]);
-  const [saving, setSaving] = useState(false);
+  const [savingAction, setSavingAction] = useState<SubmitAction | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
 
   function updateField(name: string, value: string) {
@@ -131,8 +133,9 @@ export default function OrderForm() {
   const firstItem = validItems[0];
   const totalQuantity = validItems.reduce((sum, item) => sum + item.quantity, 0);
   const totalAmount = validItems.reduce((sum, item) => sum + item.total_amount, 0);
+  const saving = savingAction !== null;
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (validItems.length === 0) {
@@ -140,10 +143,14 @@ export default function OrderForm() {
       return;
     }
 
-    setSaving(true);
-    setErrorMessage("");
-
-    const { error } = await supabase.from("orders").insert({
+    const submitter = (e.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
+    const action =
+      submitter?.value === "save-and-excel" ? "save-and-excel" : "save";
+    const invoiceWindow =
+      action === "save-and-excel" ? window.open("about:blank", "_blank") : null;
+    const orderDate = new Date().toISOString().slice(0, 10);
+    const orderPayload = {
       invoice_no: form.invoice_no,
       customer_phone: form.customer_phone,
       product_type: form.product_type,
@@ -161,14 +168,25 @@ export default function OrderForm() {
       cutting_type: form.cutting_type,
       folder_name: folderName,
       order_status: "Waiting Customer to Respond",
-      order_date: new Date().toISOString().slice(0, 10),
+      order_date: orderDate,
       has_customer_design: form.has_customer_design,
       is_urgent: form.is_urgent,
-    });
+    };
 
-    setSaving(false);
+    setSavingAction(action);
+    setErrorMessage("");
+
+    const { data, error } = await supabase
+      .from("orders")
+      .insert(orderPayload)
+      .select("id")
+      .single();
+
+    setSavingAction(null);
 
     if (error) {
+      invoiceWindow?.close();
+
       if (error.message.includes("orders_invoice_no_key")) {
         setErrorMessage(
           "This invoice number already exists. Please use a different invoice number."
@@ -178,6 +196,14 @@ export default function OrderForm() {
       }
 
       return;
+    }
+
+    if (action === "save-and-excel" && data?.id) {
+      if (invoiceWindow) {
+        invoiceWindow.location.href = `/api/invoices/${data.id}`;
+      } else {
+        window.open(`/api/invoices/${data.id}`, "_blank");
+      }
     }
 
     router.push("/");
@@ -398,13 +424,29 @@ export default function OrderForm() {
         </div>
       </section>
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
-      >
-        {saving ? "Saving..." : "Save Order"}
-      </button>
+      <div className="grid gap-3 md:grid-cols-2">
+        <button
+          type="submit"
+          name="submitAction"
+          value="save"
+          disabled={saving}
+          className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
+        >
+          {savingAction === "save" ? "Saving..." : "Save Order"}
+        </button>
+
+        <button
+          type="submit"
+          name="submitAction"
+          value="save-and-excel"
+          disabled={saving}
+          className="w-full rounded-full border border-green-200 bg-green-50 px-5 py-4 font-bold text-green-700 shadow-sm disabled:opacity-60"
+        >
+          {savingAction === "save-and-excel"
+            ? "Saving..."
+            : "Save and Generate Invoice"}
+        </button>
+      </div>
     </form>
   );
 }

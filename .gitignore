@@ -43,3 +43,5 @@ start-server*.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
