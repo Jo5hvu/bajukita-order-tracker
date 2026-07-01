@@ -1,0 +1,410 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import FormInput from "@/components/forms/FormInput";
+import FormSelect from "@/components/forms/FormSelect";
+import { designers, materials, shirtSizes } from "@/lib/options";
+import { generateFolderName } from "@/lib/orderUtils";
+import { calculateShirtTotal, getShirtUnitPrice } from "@/lib/shirtPricing";
+
+type FormItem = {
+  material: string;
+  size: string;
+  quantity: string;
+  unit_price: string;
+  total_amount: string;
+};
+
+const emptyItem: FormItem = {
+  material: "Lengan Pendek microfiber",
+  size: "S",
+  quantity: "",
+  unit_price: "",
+  total_amount: "",
+};
+
+function calculateItem(item: FormItem) {
+  const unitPrice = item.unit_price
+    ? Number(item.unit_price || 0)
+    : getShirtUnitPrice(item.material, item.size);
+  const totalAmount = calculateShirtTotal(
+    item.material,
+    item.size,
+    Number(item.quantity || 0)
+  );
+
+  return {
+    ...item,
+    unit_price: unitPrice.toFixed(2),
+    total_amount:
+      item.unit_price && Number(item.quantity || 0) > 0
+        ? (unitPrice * Number(item.quantity || 0)).toFixed(2)
+        : totalAmount.toFixed(2),
+  };
+}
+
+export default function OrderForm() {
+  const router = useRouter();
+
+  const [form, setForm] = useState({
+    invoice_no: "",
+    customer_phone: "",
+    product_type: "BAJU",
+    designer_name: "Nadiah",
+    cutting_type: "Print baju",
+    has_customer_design: false,
+    is_urgent: false,
+  });
+
+  const [items, setItems] = useState<FormItem[]>([{ ...emptyItem }]);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  function updateField(name: string, value: string) {
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function updateCheckbox(name: string, checked: boolean) {
+    setForm((prev) => ({ ...prev, [name]: checked }));
+  }
+
+  function updateItem(index: number, field: keyof FormItem, value: string) {
+    setItems((prev) =>
+      prev.map((item, itemIndex) => {
+        if (itemIndex !== index) return item;
+
+        const nextItem = { ...item, [field]: value };
+
+        if (field === "material" || field === "size") {
+          const unitPrice = getShirtUnitPrice(nextItem.material, nextItem.size);
+          return calculateItem({
+            ...nextItem,
+            unit_price: unitPrice.toFixed(2),
+          });
+        }
+
+        if (field === "quantity" || field === "unit_price") {
+          return calculateItem(nextItem);
+        }
+
+        return nextItem;
+      })
+    );
+  }
+
+  function addItem() {
+    if (items.length >= 6) return;
+
+    setItems((prev) => [...prev, { ...emptyItem }]);
+  }
+
+  function removeItem(index: number) {
+    if (items.length === 1) return;
+
+    setItems((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  function calculateAllItems() {
+    setItems((prev) => prev.map((item) => calculateItem(item)));
+  }
+
+  const folderName = generateFolderName(
+    form.invoice_no,
+    form.customer_phone,
+    form.product_type,
+    form.designer_name
+  );
+
+  const validItems = items
+    .map((item) => calculateItem(item))
+    .filter((item) => item.material && Number(item.quantity || 0) > 0)
+    .map((item) => ({
+      material: item.material,
+      size: item.size,
+      quantity: Number(item.quantity || 0),
+      unit_price: Number(item.unit_price || 0),
+      total_amount: Number(item.total_amount || 0),
+    }));
+
+  const firstItem = validItems[0];
+  const totalQuantity = validItems.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmount = validItems.reduce((sum, item) => sum + item.total_amount, 0);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    if (validItems.length === 0) {
+      setErrorMessage("Please add at least one item with quantity.");
+      return;
+    }
+
+    setSaving(true);
+    setErrorMessage("");
+
+    const { error } = await supabase.from("orders").insert({
+      invoice_no: form.invoice_no,
+      customer_phone: form.customer_phone,
+      product_type: form.product_type,
+      designer_name: form.designer_name,
+      material:
+        validItems.length > 1
+          ? `${firstItem.material} + ${validItems.length - 1} more`
+          : firstItem.material,
+      size: firstItem.size,
+      shape: firstItem.size,
+      quantity: totalQuantity,
+      price_per_package: firstItem.unit_price,
+      total_amount: totalAmount,
+      order_items: validItems,
+      cutting_type: form.cutting_type,
+      folder_name: folderName,
+      order_status: "Waiting Customer to Respond",
+      order_date: new Date().toISOString().slice(0, 10),
+      has_customer_design: form.has_customer_design,
+      is_urgent: form.is_urgent,
+    });
+
+    setSaving(false);
+
+    if (error) {
+      if (error.message.includes("orders_invoice_no_key")) {
+        setErrorMessage(
+          "This invoice number already exists. Please use a different invoice number."
+        );
+      } else {
+        setErrorMessage(error.message);
+      }
+
+      return;
+    }
+
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 rounded-3xl bg-white p-6 shadow-sm"
+    >
+      {errorMessage && (
+        <div className="rounded-2xl bg-red-50 p-4 text-sm font-medium text-red-700">
+          {errorMessage}
+        </div>
+      )}
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold text-gray-900">Order Details</h2>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormInput
+            label="Invoice Number"
+            value={form.invoice_no}
+            onChange={(v) => updateField("invoice_no", v)}
+            placeholder="Example: BJK1606101"
+            required
+          />
+
+          <FormInput
+            label="Customer Phone Number"
+            value={form.customer_phone}
+            onChange={(v) => updateField("customer_phone", v)}
+            placeholder="Example: 0123456789"
+            required
+          />
+
+          <FormSelect
+            label="Assigned Designer"
+            value={form.designer_name}
+            options={designers}
+            onChange={(v) => updateField("designer_name", v)}
+          />
+
+          <FormInput
+            label="Production Type"
+            value={form.cutting_type}
+            onChange={(v) => updateField("cutting_type", v)}
+            placeholder="Print baju"
+          />
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Items Ordered</h2>
+            <p className="text-sm text-gray-500">
+              Add up to 6 shirt items for one customer order.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={addItem}
+            disabled={items.length >= 6}
+            className="rounded-full bg-orange-100 px-5 py-3 text-sm font-bold text-orange-700 disabled:opacity-50"
+          >
+            Add Item
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {items.map((item, index) => (
+            <div
+              key={index}
+              className="rounded-2xl border border-gray-200 bg-gray-50 p-4"
+            >
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="font-bold text-gray-900">Item {index + 1}</h3>
+
+                {items.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeItem(index)}
+                    className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-5">
+                <FormSelect
+                  label="Jenis Baju"
+                  value={item.material}
+                  options={materials}
+                  onChange={(v) => updateItem(index, "material", v)}
+                />
+
+                <FormSelect
+                  label="Saiz"
+                  value={item.size}
+                  options={shirtSizes}
+                  onChange={(v) => updateItem(index, "size", v)}
+                />
+
+                <FormInput
+                  label="Quantity"
+                  type="number"
+                  step="1"
+                  min="1"
+                  value={item.quantity}
+                  onChange={(v) => updateItem(index, "quantity", v)}
+                  placeholder="Example: 10"
+                  required={index === 0}
+                />
+
+                <FormInput
+                  label="Unit Price (RM)"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={item.unit_price}
+                  onChange={(v) => updateItem(index, "unit_price", v)}
+                  placeholder="Auto"
+                />
+
+                <FormInput
+                  label="Line Total (RM)"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={item.total_amount}
+                  onChange={(v) => updateItem(index, "total_amount", v)}
+                  placeholder="Auto"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
+          <div className="rounded-2xl bg-orange-50 p-4">
+            <p className="text-sm text-gray-500">Order Total</p>
+            <p className="text-2xl font-bold text-gray-900">
+              {totalQuantity} pcs | RM {totalAmount.toFixed(2)}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={calculateAllItems}
+            className="rounded-2xl bg-green-600 px-5 py-3 font-bold text-white transition-colors hover:bg-green-700"
+          >
+            Calculate All
+          </button>
+        </div>
+      </section>
+
+      <section className="grid gap-4">
+        <label className="flex items-center gap-3 rounded-2xl bg-blue-50 p-4">
+          <input
+            type="checkbox"
+            checked={form.has_customer_design}
+            onChange={(e) => updateCheckbox("has_customer_design", e.target.checked)}
+            className="h-5 w-5 accent-blue-600"
+          />
+
+          <div>
+            <p className="font-bold text-gray-900">Customer already has artwork</p>
+            <p className="text-sm text-gray-500">
+              Mark this if customer provided their own artwork file.
+            </p>
+          </div>
+        </label>
+
+        <label className="flex items-center gap-3 rounded-2xl bg-red-50 p-4">
+          <input
+            type="checkbox"
+            checked={form.is_urgent}
+            onChange={(e) => updateCheckbox("is_urgent", e.target.checked)}
+            className="h-5 w-5 accent-red-600"
+          />
+
+          <div>
+            <p className="font-bold text-gray-900">Mark as Urgent Order</p>
+            <p className="text-sm text-gray-500">
+              Use this when customer wants the order completed in a short period of time.
+            </p>
+          </div>
+        </label>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold text-gray-900">
+          Local Folder Reference
+        </h2>
+
+        <div className="rounded-2xl bg-orange-50 p-4">
+          <p className="text-sm text-gray-500">Generated Folder Name</p>
+          <p className="mt-1 break-all font-semibold text-gray-900">
+            {folderName}
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold text-gray-900">
+          Starting Status
+        </h2>
+
+        <div className="rounded-2xl bg-gray-50 p-4">
+          <p className="text-sm text-gray-500">Order Status</p>
+          <p className="mt-1 font-semibold text-gray-900">
+            Waiting Customer to Respond
+          </p>
+        </div>
+      </section>
+
+      <button
+        type="submit"
+        disabled={saving}
+        className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
+      >
+        {saving ? "Saving..." : "Save Order"}
+      </button>
+    </form>
+  );
+}
