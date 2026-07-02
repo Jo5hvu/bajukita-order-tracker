@@ -44,14 +44,14 @@ export default function NeededSheetsInput({
         min="0"
         value={neededSheets}
         onChange={(e) => setNeededSheets(e.target.value)}
-        className="w-28 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 outline-none focus:border-orange-400"
+        className="w-28 rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
       />
 
       <button
         type="button"
         onClick={saveNeededSheets}
         disabled={saving}
-        className="rounded-xl bg-[#fd7c03] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+        className="rounded-xl bg-[#073D4D] px-3 py-2 text-xs font-bold text-[#E6FFFA] disabled:opacity-60"
       >
         {saving ? "Saving" : "Save"}
       </button>

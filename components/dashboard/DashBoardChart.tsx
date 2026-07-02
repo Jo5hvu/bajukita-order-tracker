@@ -22,13 +22,13 @@ function DonutChart({
   const firstPercentage = total > 0 ? Math.round((firstValue / total) * 100) : 0;
 
   return (
-    <div className="rounded-3xl bg-white/90 p-6 shadow-sm">
+    <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <h3 className="text-lg font-bold text-gray-900">{title}</h3>
 
       <div
         className="mx-auto mt-5 flex h-44 w-44 items-center justify-center rounded-full"
         style={{
-          background: `conic-gradient(#22c55e ${firstPercentage}%, #fd7c03 ${firstPercentage}% 100%)`,
+          background: `conic-gradient(#168A96 ${firstPercentage}%, #E6FFFA ${firstPercentage}% 100%)`,
         }}
       >
         <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-white">
@@ -44,7 +44,7 @@ function DonutChart({
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-orange-600">{secondLabel}</span>
+          <span className="font-semibold text-[#168A96]">{secondLabel}</span>
           <span className="font-bold text-gray-900">{secondValue}</span>
         </div>
       </div>
@@ -72,7 +72,7 @@ function BarStat({
 
       <div className="h-3 rounded-full bg-gray-100">
         <div
-          className="h-3 rounded-full bg-[#fd7c03]"
+          className="h-3 rounded-full bg-[#E6FFFA]"
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -116,7 +116,7 @@ export default function DashboardCharts({ orders }: DashboardChartsProps) {
         secondValue={completedOrders.length}
       />
 
-      <div className="rounded-3xl bg-white/90 p-6 shadow-sm">
+      <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
         <h3 className="text-lg font-bold text-gray-900">Active Order Health</h3>
 
         <p className="mt-1 text-sm text-gray-500">

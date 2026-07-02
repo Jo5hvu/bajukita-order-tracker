@@ -110,22 +110,22 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
     {
       label: "Sales",
       count: groups.sales,
-      color: "#f97316",
+      color: "#38A7B2",
     },
     {
       label: "Designer",
       count: groups.designer,
-      color: "#0ea5e9",
+      color: "#073D4D",
     },
     {
       label: "DTF Print",
       count: groups.dtfPrint,
-      color: "#8b5cf6",
+      color: "#26B6C6",
     },
     {
       label: "Production",
       count: groups.production,
-      color: "#2563eb",
+      color: "#5F7376",
     },
     {
       label: "Postage",
@@ -174,7 +174,7 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
   const chartBackground = buildConicGradient(groups, totalCategoryCount);
 
   return (
-    <section className="rounded-3xl bg-white/90 p-6 shadow-sm">
+    <section className="rounded-3xl border border-[#D7E6E4] bg-white/95 p-6 shadow-xl shadow-[#073D4D]/10">
       <div className="mb-6">
         <h2 className="text-xl font-bold text-gray-900">
           Order Status Overview
@@ -192,11 +192,11 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
               background: chartBackground,
             }}
           >
-            <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full bg-white shadow-sm">
-              <p className="text-3xl font-bold text-gray-900">
+            <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border border-[#D7E6E4] bg-[#073D4D] shadow-sm">
+              <p className="text-3xl font-bold text-[#E6FFFA]">
                 {totalUniqueOrders}
               </p>
-              <p className="text-sm font-semibold text-gray-500">
+              <p className="text-sm font-semibold text-[#BFD6D4]">
                 Total Orders
               </p>
             </div>
@@ -207,7 +207,7 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
           {groups.map((group) => (
             <div
               key={group.label}
-              className="rounded-2xl border border-gray-100 bg-gray-50 p-4"
+              className="rounded-2xl border border-[#D7E6E4] bg-[#F7FBFA] p-4 shadow-sm"
             >
               <div className="mb-2 flex items-center gap-2">
                 <span

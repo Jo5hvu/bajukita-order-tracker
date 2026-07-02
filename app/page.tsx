@@ -1,52 +1,20 @@
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import type { Order } from "@/types/order";
 import DashboardCards from "@/components/dashboard/DashboardCards";
-import RecentOrders from "@/components/dashboard/RecentOrders";
 import ExportOrdersButton from "@/components/dashboard/ExportOrdersButton";
 import LogoBackground from "@/components/layout/LogoBackground";
-import DashboardFilters from "@/components/dashboard/DashboardFilter";
+import { departments } from "@/lib/departmentWorkflow";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-type HomePageProps = {
-  searchParams?: Promise<{
-    search?: string;
-    status?: string;
-    designer?: string;
-    view?: string;
-  }>;
-};
-
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const params = await searchParams;
-
-  const search = params?.search || "";
-  const status = params?.status || "All";
-  const designer = params?.designer || "All";
-  const view = params?.view || "active";
-
-  let query = supabase
+export default async function HomePage() {
+  const { data, error } = await supabase
     .from("orders")
     .select("*")
     .order("created_at", { ascending: false });
-
-  if (search) {
-    query = query.or(
-      `invoice_no.ilike.%${search}%,customer_phone.ilike.%${search}%`
-    );
-  }
-
-  if (status !== "All") {
-    query = query.eq("order_status", status);
-  }
-
-  if (designer !== "All") {
-    query = query.eq("designer_name", designer);
-  }
-
-  const { data, error } = await query;
 
   if (error) {
     return (
@@ -63,18 +31,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   return (
     <LogoBackground>
       <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-col gap-4 rounded-3xl bg-white/90 p-6 shadow-sm md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 rounded-3xl border border-[#D7E6E4] bg-[#073D4D] p-6 shadow-2xl shadow-[#073D4D]/20 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-600 text-xl font-black text-white shadow-sm">
-              BK
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D7E6E4]/40 bg-[#FFFFFF] p-2 shadow-sm">
+              <Image
+                src="/bajukita-logo.png"
+                alt="Bajukita"
+                width={56}
+                height={56}
+                className="h-full w-full object-contain"
+                priority
+              />
             </div>
 
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-3xl font-bold text-white">
                 Department Workflow Dashboard
               </h1>
 
-              <p className="text-gray-500">
+              <p className="text-[#BFD6D4]">
                 Track invoices from Sales to Design, DTF print, Production and Postage.
               </p>
             </div>
@@ -84,32 +59,45 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
             <Link
               href="/stock"
-              className="rounded-full border border-orange-200 bg-white px-5 py-3 text-center font-semibold text-orange-600"
+              className="rounded-full border border-[#38A7B2]/40 bg-[#E6FFFA] px-5 py-3 text-center font-semibold text-[#073D4D] shadow-sm"
             >
               View Stock
             </Link>
 
             <ExportOrdersButton orders={orders} />
-
-            <Link
-              href="/orders/new"
-              className="rounded-full bg-[#fd7c03] px-5 py-3 text-center font-semibold text-white shadow-sm"
-            >
-              Add Order
-            </Link>
           </div>
         </div>
 
+        <section className="rounded-3xl border border-[#D7E6E4] bg-white/95 p-6 shadow-xl shadow-[#073D4D]/10">
+          <div className="mb-4">
+            <h2 className="text-xl font-bold text-gray-900">
+              Department Screens
+            </h2>
+            <p className="text-sm text-gray-500">
+              Open a focused screen for each team. Orders move automatically when
+              their status changes.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {departments.map((department) => (
+              <Link
+                key={department.key}
+                href={`/departments/${department.key}`}
+                className="rounded-2xl border border-[#D7E6E4] bg-[#F7FBFA] p-4 transition hover:border-[#38A7B2] hover:bg-[#E6FFFA]"
+              >
+                <span className="block text-sm font-bold text-[#073D4D]">
+                  {department.shortLabel}
+                </span>
+                <span className="mt-2 block text-xs font-medium text-gray-500">
+                  {department.queueStatuses.join(", ")}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <DashboardCards orders={orders} />
-
-        <DashboardFilters
-          search={search}
-          status={status}
-          designer={designer}
-          view={view}
-        />
-
-        <RecentOrders orders={orders} />
       </div>
     </LogoBackground>
   );

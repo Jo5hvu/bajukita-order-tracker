@@ -28,8 +28,8 @@ export default async function StockPage() {
   return (
     <LogoBackground>
       <div className="mx-auto max-w-7xl space-y-6">
-        <div className="rounded-3xl bg-white/90 p-6 shadow-sm">
-          <Link href="/" className="text-sm font-semibold text-orange-600">
+        <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
+          <Link href="/" className="text-sm font-semibold text-[#168A96]">
             Back to Dashboard
           </Link>
 

@@ -7,7 +7,7 @@ export default function StockStatusBadge({ status }: StockStatusBadgeProps) {
     status === "Out of Stock"
       ? "bg-red-100 text-red-700"
       : status === "Low Stock"
-      ? "bg-yellow-100 text-yellow-700"
+      ? "bg-[#D7E6E4] text-[#073D4D]"
       : "bg-green-100 text-green-700";
 
   return (

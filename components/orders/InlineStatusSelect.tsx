@@ -21,19 +21,19 @@ function getStatusClass(status: string) {
   }
 
   if (status.startsWith("Production:")) {
-    return "bg-blue-100 text-blue-700 border-blue-200";
+    return "bg-[#D7E6E4] text-[#073D4D] border-[#D7E6E4]";
   }
 
   if (status.startsWith("DTF:")) {
-    return "bg-purple-100 text-purple-700 border-purple-200";
+    return "bg-[#168A96] text-white border-[#168A96]";
   }
 
   if (status.startsWith("Designer:")) {
-    return "bg-orange-100 text-orange-700 border-orange-200";
+    return "bg-[#073D4D] text-[#E6FFFA] border-[#073D4D]";
   }
 
   if (status.startsWith("Sales:")) {
-    return "bg-sky-100 text-sky-700 border-sky-200";
+    return "bg-[#E7F2F0] text-[#073D4D] border-[#D7E6E4]";
   }
 
   return "bg-gray-100 text-gray-700 border-gray-200";

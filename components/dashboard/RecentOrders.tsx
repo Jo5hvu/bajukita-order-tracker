@@ -172,7 +172,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
   });
 
   return (
-    <section className="rounded-3xl bg-white/90 p-6 shadow-sm">
+    <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-4">
         <h2 className="text-xl font-bold text-gray-900">
           {getViewTitle(view)}
@@ -206,7 +206,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
               const isCompleted = isCompletedOrder(order);
 
               const rowBg = isOnHold
-                ? "bg-yellow-50"
+                ? "bg-[#F7FBFA]"
                 : isCompleted
                 ? "bg-green-50"
                 : "bg-white/60";
@@ -257,7 +257,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                       )}
 
                       {isOnHold && (
-                        <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs font-bold text-yellow-700">
+                        <span className="rounded-full bg-[#D7E6E4] px-2 py-1 text-xs font-bold text-[#073D4D]">
                           On Hold
                         </span>
                       )}
@@ -290,7 +290,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                   <td className={`py-3 ${rowBg}`}>
                     <Link
                       href={`/orders/${order.id}`}
-                      className="font-semibold text-orange-600"
+                      className="font-semibold text-[#168A96]"
                     >
                       Open
                     </Link>

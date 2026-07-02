@@ -100,7 +100,7 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
   }
 
   return (
-    <form onSubmit={handleUpdate} className="space-y-6 rounded-3xl bg-white p-6 shadow-sm">
+    <form onSubmit={handleUpdate} className="space-y-6 rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div>
         <h2 className="text-xl font-bold text-gray-900">Department Workflow</h2>
         <p className="mt-1 text-sm text-gray-500">
@@ -245,7 +245,7 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
           value={form.remarks}
           onChange={(e) => updateField("remarks", e.target.value)}
           rows={4}
-          className="w-full rounded-2xl border border-gray-200 px-4 py-3 outline-none focus:border-orange-400"
+        className="w-full rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 outline-none focus:border-[#168A96]"
           placeholder="Add customer request, issue, revision note, production note..."
         />
       </label>
@@ -253,7 +253,7 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
       <button
         type="submit"
         disabled={saving}
-        className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
+        className="w-full rounded-full bg-[#073D4D] px-5 py-4 font-bold text-[#E6FFFA] shadow-sm disabled:opacity-60"
       >
         {saving ? "Updating..." : "Update Order"}
       </button>

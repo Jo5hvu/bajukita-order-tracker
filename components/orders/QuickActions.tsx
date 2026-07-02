@@ -49,12 +49,12 @@ export default function QuickActions({ order }: QuickActionsProps) {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-sm">
+    <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <h2 className="text-xl font-bold text-gray-900">Quick Status Update</h2>
 
       <p className="mt-1 text-sm text-gray-500">
         Current status:{" "}
-        <span className="font-semibold text-orange-600">
+        <span className="font-semibold text-[#168A96]">
           {order.order_status || "-"}
         </span>
       </p>
@@ -68,8 +68,8 @@ export default function QuickActions({ order }: QuickActionsProps) {
             onClick={() => updateStatus(status)}
             className={`rounded-2xl px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-60 ${
               order.order_status === status
-                ? "bg-[#fd7c03] text-white"
-                : "bg-orange-100 text-orange-700"
+                ? "bg-[#073D4D] text-[#E6FFFA]"
+                : "bg-[#D7E6E4] text-[#073D4D]"
             }`}
           >
             {loadingStatus === status ? "Updating..." : status}

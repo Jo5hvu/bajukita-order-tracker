@@ -179,7 +179,7 @@ export default function FullOrderEditForm({ order }: FullOrderEditFormProps) {
   return (
     <form
       onSubmit={handleUpdate}
-      className="space-y-6 rounded-3xl bg-white/90 p-6 shadow-sm"
+      className="space-y-6 rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20"
     >
       <div>
         <h2 className="text-xl font-bold text-gray-900">Edit Order Details</h2>
@@ -238,7 +238,7 @@ export default function FullOrderEditForm({ order }: FullOrderEditFormProps) {
             type="button"
             onClick={addItem}
             disabled={items.length >= 6}
-            className="rounded-full bg-orange-100 px-5 py-3 text-sm font-bold text-orange-700 disabled:opacity-50"
+            className="rounded-full bg-[#D7E6E4] px-5 py-3 text-sm font-bold text-[#073D4D] disabled:opacity-50"
           >
             Add Item
           </button>
@@ -312,7 +312,7 @@ export default function FullOrderEditForm({ order }: FullOrderEditFormProps) {
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="rounded-2xl bg-orange-50 p-4">
+          <div className="rounded-2xl bg-[#E7F2F0] p-4">
             <p className="text-sm text-gray-500">Order Total</p>
             <p className="text-2xl font-bold text-gray-900">
               {totalQuantity} pcs | RM {totalAmount.toFixed(2)}
@@ -332,7 +332,7 @@ export default function FullOrderEditForm({ order }: FullOrderEditFormProps) {
       <button
         type="submit"
         disabled={saving}
-        className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
+        className="w-full rounded-full bg-[#073D4D] px-5 py-4 font-bold text-[#E6FFFA] shadow-sm disabled:opacity-60"
       >
         {saving ? "Saving..." : "Save Edited Order"}
       </button>

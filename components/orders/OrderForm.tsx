@@ -216,7 +216,7 @@ export default function OrderForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-3xl bg-white p-6 shadow-sm"
+      className="space-y-6 rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20"
     >
       {errorMessage && (
         <div className="rounded-2xl bg-red-50 p-4 text-sm font-medium text-red-700">
@@ -273,7 +273,7 @@ export default function OrderForm() {
             type="button"
             onClick={addItem}
             disabled={items.length >= 6}
-            className="rounded-full bg-orange-100 px-5 py-3 text-sm font-bold text-orange-700 disabled:opacity-50"
+            className="rounded-full bg-[#D7E6E4] px-5 py-3 text-sm font-bold text-[#073D4D] disabled:opacity-50"
           >
             Add Item
           </button>
@@ -350,7 +350,7 @@ export default function OrderForm() {
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="rounded-2xl bg-orange-50 p-4">
+          <div className="rounded-2xl bg-[#E7F2F0] p-4">
             <p className="text-sm text-gray-500">Order Total</p>
             <p className="text-2xl font-bold text-gray-900">
               {totalQuantity} pcs | RM {totalAmount.toFixed(2)}
@@ -406,7 +406,7 @@ export default function OrderForm() {
           Local Folder Reference
         </h2>
 
-        <div className="rounded-2xl bg-orange-50 p-4">
+        <div className="rounded-2xl bg-[#E7F2F0] p-4">
           <p className="text-sm text-gray-500">Generated Folder Name</p>
           <p className="mt-1 break-all font-semibold text-gray-900">
             {folderName}
@@ -433,7 +433,7 @@ export default function OrderForm() {
           name="submitAction"
           value="save"
           disabled={saving}
-          className="w-full rounded-full bg-[#fd7c03] px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
+          className="w-full rounded-full bg-[#073D4D] px-5 py-4 font-bold text-[#E6FFFA] shadow-sm disabled:opacity-60"
         >
           {savingAction === "save" ? "Saving..." : "Save Order"}
         </button>

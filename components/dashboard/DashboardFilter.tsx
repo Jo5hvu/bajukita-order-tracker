@@ -104,7 +104,7 @@ export default function DashboardFilters({
   }, [searchValue, updateUrl]);
 
   return (
-    <section className="rounded-3xl bg-white/90 p-6 shadow-sm">
+    <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-5">
         <h2 className="text-xl font-bold text-gray-900">Filter Orders</h2>
         <p className="text-sm text-gray-500">
@@ -123,8 +123,8 @@ export default function DashboardFilters({
               onClick={() => updateView(item.value)}
               className={`rounded-full px-4 py-2 text-sm font-bold transition ${
                 active
-                  ? "bg-[#fd7c03] text-white"
-                  : "bg-orange-50 text-orange-700 hover:bg-orange-100"
+                  ? "bg-[#073D4D] text-[#E6FFFA]"
+                  : "bg-[#E7F2F0] text-[#073D4D] hover:bg-[#D7E6E4]"
               }`}
             >
               {item.label}
@@ -139,13 +139,13 @@ export default function DashboardFilters({
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
           placeholder="Search invoice / phone"
-          className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-900 outline-none focus:border-orange-400"
+          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         />
 
         <select
           value={statusValue}
           onChange={(e) => updateStatus(e.target.value)}
-          className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-900 outline-none focus:border-orange-400"
+          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">All Status</option>
           {orderStatuses.map((item) => (
@@ -158,7 +158,7 @@ export default function DashboardFilters({
         <select
           value={designerValue}
           onChange={(e) => updateDesigner(e.target.value)}
-          className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-900 outline-none focus:border-orange-400"
+          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">All Designer</option>
           {designers.map((item) => (

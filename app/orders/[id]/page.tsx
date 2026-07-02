@@ -43,14 +43,14 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   return (
     <LogoBackground>
       <div className="mx-auto max-w-7xl space-y-6">
-        <section className="rounded-3xl bg-white/90 p-6 shadow-sm">
-          <Link href="/" className="text-sm font-semibold text-orange-600">
+        <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
+          <Link href="/" className="text-sm font-semibold text-[#168A96]">
             Back to Dashboard
           </Link>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
             <div>
-              <p className="text-sm font-bold text-orange-600">Order Detail</p>
+              <p className="text-sm font-bold text-[#168A96]">Order Detail</p>
 
               <h1 className="mt-1 text-3xl font-bold text-gray-900">
                 {order.invoice_no}
@@ -141,7 +141,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
         <OrderUpdateForm order={order} />
 
-        <section className="rounded-3xl border border-red-100 bg-white/90 p-6 shadow-sm">
+        <section className="rounded-3xl border border-red-100 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-xl font-bold text-red-700">Danger Zone</h2>

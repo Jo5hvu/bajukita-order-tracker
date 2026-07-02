@@ -16,7 +16,7 @@ function getStockStatus(balance: number) {
   if (balance === 0) {
     return {
       label: "Exact Stock",
-      className: "bg-yellow-100 text-yellow-700",
+      className: "bg-[#D7E6E4] text-[#073D4D]",
     };
   }
 
@@ -28,7 +28,7 @@ function getStockStatus(balance: number) {
 
 export default function StockTable({ materials }: StockTableProps) {
   return (
-    <section className="rounded-3xl bg-white/90 p-6 shadow-sm">
+    <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-4">
         <h2 className="text-xl font-bold text-gray-900">Current Stock</h2>
         <p className="text-sm text-gray-500">

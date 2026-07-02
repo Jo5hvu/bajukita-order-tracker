@@ -7,20 +7,20 @@ export default function StatusBadge({ label }: StatusBadgeProps) {
 
   const className =
     status === "Customer On Hold"
-      ? "bg-yellow-100 text-yellow-700"
+      ? "bg-[#D7E6E4] text-[#073D4D]"
       : status === "Delivered" ||
         status === "Posted" ||
         status === "Production: Posted" ||
         status === "Production: Delivered"
       ? "bg-green-100 text-green-700"
       : status.startsWith("Production:")
-      ? "bg-blue-100 text-blue-700"
+      ? "bg-[#D7E6E4] text-[#073D4D]"
       : status.startsWith("DTF:")
-      ? "bg-purple-100 text-purple-700"
+      ? "bg-[#168A96] text-white"
       : status.startsWith("Designer:")
-      ? "bg-orange-100 text-orange-700"
+      ? "bg-[#073D4D] text-[#E6FFFA]"
       : status.startsWith("Sales:")
-      ? "bg-sky-100 text-sky-700"
+      ? "bg-[#E7F2F0] text-[#073D4D]"
       : "bg-gray-100 text-gray-700";
 
   return (

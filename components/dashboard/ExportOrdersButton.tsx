@@ -55,7 +55,7 @@ export default function ExportOrdersButton({ orders }: ExportOrdersButtonProps) 
     <button
       type="button"
       onClick={exportToExcel}
-      className="rounded-full border border-green-200 px-5 py-3 text-center font-semibold text-green-700"
+      className="rounded-full border border-[#38A7B2]/40 bg-[#168A96] px-5 py-3 text-center font-semibold text-white shadow-sm"
     >
       Export Excel
     </button>

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import OrderForm from "@/components/orders/OrderForm";
+import LogoBackground from "@/components/layout/LogoBackground";
 
 export default function NewOrderPage() {
   return (
-    <main className="min-h-screen bg-orange-50 p-6">
+    <LogoBackground>
       <div className="mx-auto max-w-5xl space-y-6">
-        <div className="rounded-3xl bg-white p-6 shadow-sm">
-          <Link href="/" className="text-sm font-semibold text-orange-600">
+        <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
+          <Link href="/" className="text-sm font-semibold text-[#168A96]">
             Back to Dashboard
           </Link>
 
@@ -21,6 +22,6 @@ export default function NewOrderPage() {
 
         <OrderForm />
       </div>
-    </main>
+    </LogoBackground>
   );
 }

@@ -13,9 +13,9 @@ export default function OrderAgeBadge({ order }: OrderAgeBadgeProps) {
     status === "Overdue"
       ? "bg-red-500 text-white"
       : status === "Customer Urgent"
-      ? "bg-orange-500 text-white"
+      ? "bg-[#073D4D] text-[#E6FFFA]"
       : status === "Warning"
-      ? "bg-yellow-100 text-yellow-700"
+      ? "bg-[#D7E6E4] text-[#073D4D]"
       : "bg-gray-100 text-gray-700";
 
   return (
@@ -25,13 +25,13 @@ export default function OrderAgeBadge({ order }: OrderAgeBadgeProps) {
       </span>
 
       {status === "Customer Urgent" && (
-        <span className="text-xs font-semibold text-orange-500">
+        <span className="text-xs font-semibold text-[#168A96]">
           Urgent
         </span>
       )}
 
       {status === "Warning" && (
-        <span className="text-xs font-semibold text-yellow-500">
+        <span className="text-xs font-semibold text-[#168A96]">
           Attention
         </span>
       )}
