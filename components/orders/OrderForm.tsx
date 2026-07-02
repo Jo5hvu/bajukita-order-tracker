@@ -167,8 +167,11 @@ export default function OrderForm() {
       order_items: validItems,
       cutting_type: form.cutting_type,
       folder_name: folderName,
-      order_status: "Waiting Customer to Respond",
+      order_status: "Sales: Invoice Opened",
       order_date: orderDate,
+      design_status: form.has_customer_design ? "Approved" : "Not Started",
+      payment_status: "Pending",
+      print_status: "Not Started",
       has_customer_design: form.has_customer_design,
       is_urgent: form.is_urgent,
     };
@@ -419,7 +422,7 @@ export default function OrderForm() {
         <div className="rounded-2xl bg-gray-50 p-4">
           <p className="text-sm text-gray-500">Order Status</p>
           <p className="mt-1 font-semibold text-gray-900">
-            Waiting Customer to Respond
+            Sales: Invoice Opened
           </p>
         </div>
       </section>

@@ -11,6 +11,7 @@ import StatusBadge from "@/components/orders/StatusBadge";
 import UrgentOrderToggle from "@/components/orders/UrgentOrderToggle";
 import WhatsAppActionButton from "@/components/orders/WhatsAppActionButton";
 import CustomerDesignToggle from "@/components/orders/CustomerDesignToggle";
+import WorkflowProgress from "@/components/orders/WorkflowProgress";
 import { getOrderItemsSummary } from "@/lib/orderItems";
 
 export const dynamic = "force-dynamic";
@@ -133,6 +134,8 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             </div>
           </div>
         </section>
+
+        <WorkflowProgress order={order} />
 
         <FullOrderEditForm order={order} />
 

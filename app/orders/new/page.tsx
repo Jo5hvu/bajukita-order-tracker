@@ -11,11 +11,11 @@ export default function NewOrderPage() {
           </Link>
 
           <h1 className="mt-3 text-3xl font-bold text-gray-900">
-            Add New Order
+            Open Sales Invoice
           </h1>
 
           <p className="mt-1 text-gray-500">
-            Enter invoice, customer phone, designer, shirt type, size, quantity and price.
+            Create the invoice and assign it to the designer for artwork, payment and DTF printing.
           </p>
         </div>
 

@@ -71,11 +71,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
             <div>
               <h1 className="text-3xl font-bold text-gray-900">
-                Production Dashboard
+                Department Workflow Dashboard
               </h1>
 
               <p className="text-gray-500">
-                Monitor Bajukita shirt orders, printing status and stock.
+                Track invoices from Sales to Design, DTF print, Production and Postage.
               </p>
             </div>
           </div>

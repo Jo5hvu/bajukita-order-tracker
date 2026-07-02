@@ -40,19 +40,20 @@ export const designStatuses = [
 ];
 
 export const orderStatuses = [
-  "Waiting Customer to Respond",
-  "Waiting Invoice",
-  "Submitted to Designer",
-  "Design Confirm",
-  "Payment Made",
-  "Submit for Printing",
-  "Printed",
-  "Ready for Pressing",
-  "Packed",
-  "Posted",
-  "Delivered",
+  "Sales: Invoice Opened",
+  "Designer: Waiting Customer Design",
+  "Designer: Design In Progress",
+  "Designer: Waiting Payment",
+  "Designer: Payment Collected",
+  "DTF: Ready to Print",
+  "DTF: Printing",
+  "DTF: Printed",
+  "Production: Ready for Pressing",
+  "Production: Pressing",
+  "Production: Ready for Postage",
+  "Production: Posted",
+  "Production: Delivered",
   "Customer on Hold",
-  "Customer Unresponsive",
 ];
 
 export const paymentStatuses = ["Pending", "Paid", "Partial"];
@@ -68,3 +69,31 @@ export const printStatuses = [
 ];
 
 export const deliveryMethods = ["Pickup", "Delivery"];
+
+export const workflowSteps = [
+  {
+    department: "Sales",
+    status: "Sales: Invoice Opened",
+    description: "Invoice opened and order details captured.",
+  },
+  {
+    department: "Designer",
+    status: "Designer: Design In Progress",
+    description: "Designer works with customer and collects payment.",
+  },
+  {
+    department: "DTF Print",
+    status: "DTF: Ready to Print",
+    description: "Approved DTF sticker artwork is sent for printing.",
+  },
+  {
+    department: "Production",
+    status: "Production: Ready for Pressing",
+    description: "Production presses the DTF sticker and prepares postage.",
+  },
+  {
+    department: "Postage",
+    status: "Production: Posted",
+    description: "Parcel is posted or marked delivered.",
+  },
+];

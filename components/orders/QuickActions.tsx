@@ -22,7 +22,11 @@ export default function QuickActions({ order }: QuickActionsProps) {
       .update({
         order_status: status,
         completion_date:
-          (status === "Posted" || status === "Delivered") && !order.completion_date
+          (status === "Posted" ||
+            status === "Delivered" ||
+            status === "Production: Posted" ||
+            status === "Production: Delivered") &&
+          !order.completion_date
             ? new Date().toISOString().slice(0, 10)
             : order.completion_date,
       })

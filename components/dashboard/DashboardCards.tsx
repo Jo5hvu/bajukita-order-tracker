@@ -18,11 +18,12 @@ function normalizeStatus(order: Order) {
 function isCompletedOrder(order: Order) {
   const status = normalizeStatus(order);
 
-  return status === "posted" || status === "delivered";
-}
-
-function isUnresponsiveOrder(order: Order) {
-  return normalizeStatus(order) === "customer unresponsive";
+  return (
+    status === "posted" ||
+    status === "delivered" ||
+    status === "production: posted" ||
+    status === "production: delivered"
+  );
 }
 
 function isOnHoldOrder(order: Order) {
@@ -33,7 +34,6 @@ function isPriorityOrder(order: Order) {
   const ageStatus = getOrderAgeStatus(order);
 
   if (isCompletedOrder(order)) return false;
-  if (isUnresponsiveOrder(order)) return false;
   if (isOnHoldOrder(order)) return false;
 
   return (
@@ -45,24 +45,16 @@ function isPriorityOrder(order: Order) {
   );
 }
 
-function isWaitingInvoiceOrder(order: Order) {
-  const status = normalizeStatus(order);
-
-  return status === "waiting invoice";
-}
-
-function isSubmitToPrintOrder(order: Order) {
-  return normalizeStatus(order) === "submit for printing";
-}
-
 function getOrderGroups(orders: Order[]): StatusGroup[] {
   const groups = {
     priority: 0,
-    waitingInvoice: 0,
-    submitToPrint: 0,
+    sales: 0,
+    designer: 0,
+    dtfPrint: 0,
+    production: 0,
+    postage: 0,
     onHold: 0,
     completed: 0,
-    unresponsive: 0,
   };
 
   orders.forEach((order) => {
@@ -73,12 +65,30 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       groups.priority += 1;
     }
 
-    if (isWaitingInvoiceOrder(order)) {
-      groups.waitingInvoice += 1;
+    const status = normalizeStatus(order);
+
+    if (status.startsWith("sales:")) {
+      groups.sales += 1;
     }
 
-    if (isSubmitToPrintOrder(order)) {
-      groups.submitToPrint += 1;
+    if (status.startsWith("designer:")) {
+      groups.designer += 1;
+    }
+
+    if (status.startsWith("dtf:")) {
+      groups.dtfPrint += 1;
+    }
+
+    if (status.startsWith("production:")) {
+      groups.production += 1;
+    }
+
+    if (
+      status === "production: ready for postage" ||
+      status === "production: posted" ||
+      status === "production: delivered"
+    ) {
+      groups.postage += 1;
     }
 
     if (isOnHoldOrder(order)) {
@@ -89,9 +99,6 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       groups.completed += 1;
     }
 
-    if (isUnresponsiveOrder(order)) {
-      groups.unresponsive += 1;
-    }
   });
 
   return [
@@ -101,14 +108,29 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       color: "#ef4444",
     },
     {
-      label: "Waiting Invoice",
-      count: groups.waitingInvoice,
+      label: "Sales",
+      count: groups.sales,
       color: "#f97316",
     },
     {
-      label: "Submit for Printing",
-      count: groups.submitToPrint,
+      label: "Designer",
+      count: groups.designer,
+      color: "#0ea5e9",
+    },
+    {
+      label: "DTF Print",
+      count: groups.dtfPrint,
       color: "#8b5cf6",
+    },
+    {
+      label: "Production",
+      count: groups.production,
+      color: "#2563eb",
+    },
+    {
+      label: "Postage",
+      count: groups.postage,
+      color: "#14b8a6",
     },
     {
       label: "On Hold",
@@ -119,11 +141,6 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       label: "Completed",
       count: groups.completed,
       color: "#22c55e",
-    },
-    {
-      label: "Unresponsive",
-      count: groups.unresponsive,
-      color: "#9ca3af",
     },
   ];
 }
@@ -186,7 +203,7 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map((group) => (
             <div
               key={group.label}

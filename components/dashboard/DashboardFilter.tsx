@@ -13,9 +13,13 @@ type DashboardFiltersProps = {
 
 const views = [
   { label: "Active", value: "active" },
+  { label: "Sales", value: "sales" },
+  { label: "Designer", value: "designer-work" },
+  { label: "DTF Print", value: "dtf-print" },
+  { label: "Production", value: "production" },
+  { label: "Postage", value: "postage" },
   { label: "Priority", value: "priority" },
   { label: "On Hold", value: "on-hold" },
-  { label: "Unresponsive", value: "unresponsive" },
   { label: "Completed", value: "completed" },
   { label: "All", value: "all" },
 ];

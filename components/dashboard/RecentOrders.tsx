@@ -14,17 +14,21 @@ type RecentOrdersProps = {
 
 function isCompletedOrder(order: Order) {
   const status = (order.order_status || "").trim().toLowerCase();
-  return status === "posted" || status === "delivered";
-}
-
-function isUnresponsiveOrder(order: Order) {
-  const status = (order.order_status || "").trim().toLowerCase();
-  return status === "customer unresponsive";
+  return (
+    status === "posted" ||
+    status === "delivered" ||
+    status === "production: posted" ||
+    status === "production: delivered"
+  );
 }
 
 function isOnHoldOrder(order: Order) {
   const status = (order.order_status || "").trim().toLowerCase();
   return status === "customer on hold";
+}
+
+function orderStatusStartsWith(order: Order, prefix: string) {
+  return (order.order_status || "").trim().toLowerCase().startsWith(prefix);
 }
 
 function isPriorityOrder(order: Order) {
@@ -40,11 +44,40 @@ function isPriorityOrder(order: Order) {
 }
 
 function filterOrdersByView(orders: Order[], view: string) {
+  if (view === "sales") {
+    return orders.filter((order) => orderStatusStartsWith(order, "sales:"));
+  }
+
+  if (view === "designer-work") {
+    return orders.filter((order) => orderStatusStartsWith(order, "designer:"));
+  }
+
+  if (view === "dtf-print") {
+    return orders.filter((order) => orderStatusStartsWith(order, "dtf:"));
+  }
+
+  if (view === "production") {
+    return orders.filter((order) =>
+      orderStatusStartsWith(order, "production:")
+    );
+  }
+
+  if (view === "postage") {
+    return orders.filter((order) => {
+      const status = (order.order_status || "").trim().toLowerCase();
+
+      return (
+        status === "production: ready for postage" ||
+        status === "production: posted" ||
+        status === "production: delivered"
+      );
+    });
+  }
+
   if (view === "priority") {
     return orders.filter(
       (order) =>
         !isCompletedOrder(order) &&
-        !isUnresponsiveOrder(order) &&
         !isOnHoldOrder(order) &&
         isPriorityOrder(order)
     );
@@ -52,10 +85,6 @@ function filterOrdersByView(orders: Order[], view: string) {
 
   if (view === "on-hold") {
     return orders.filter((order) => isOnHoldOrder(order));
-  }
-
-  if (view === "unresponsive") {
-    return orders.filter((order) => isUnresponsiveOrder(order));
   }
 
   if (view === "completed") {
@@ -70,13 +99,11 @@ function filterOrdersByView(orders: Order[], view: string) {
   return orders.filter(
     (order) =>
       !isCompletedOrder(order) &&
-      !isUnresponsiveOrder(order) &&
       !isOnHoldOrder(order)
   );
 }
 
 function getOrderSortScore(order: Order) {
-  if (isUnresponsiveOrder(order)) return 0;
   if (isOnHoldOrder(order)) return 10;
   if (isCompletedOrder(order)) return 20;
 
@@ -93,9 +120,13 @@ function getOrderSortScore(order: Order) {
 }
 
 function getViewTitle(view: string) {
+  if (view === "sales") return "Sales Queue";
+  if (view === "designer-work") return "Designer Queue";
+  if (view === "dtf-print") return "DTF Print Queue";
+  if (view === "production") return "Production Queue";
+  if (view === "postage") return "Postage Queue";
   if (view === "priority") return "Priority Orders";
   if (view === "on-hold") return "Customer On Hold Orders";
-  if (view === "unresponsive") return "Customer Unresponsive Orders";
   if (view === "completed") return "Completed Orders";
   if (view === "all") return "All Orders";
 
@@ -171,21 +202,16 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
             {dashboardOrders.map((order) => {
               const itemSummary = getOrderItemsSummary(order);
               const firstItem = itemSummary.firstItem;
-              const isUnresponsive = isUnresponsiveOrder(order);
               const isOnHold = isOnHoldOrder(order);
               const isCompleted = isCompletedOrder(order);
 
-              const rowBg = isUnresponsive
-                ? "bg-gray-100"
-                : isOnHold
+              const rowBg = isOnHold
                 ? "bg-yellow-50"
                 : isCompleted
                 ? "bg-green-50"
                 : "bg-white/60";
 
-              const rowText = isUnresponsive
-                ? "line-through text-gray-400"
-                : "text-gray-700";
+              const rowText = "text-gray-700";
 
               return (
                 <tr key={order.id} className="border-b text-sm transition">
@@ -236,12 +262,6 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                         </span>
                       )}
 
-                      {isUnresponsive && (
-                        <span className="rounded-full bg-gray-200 px-2 py-1 text-xs font-bold text-gray-700">
-                          Unresponsive
-                        </span>
-                      )}
-
                       {isCompleted && (
                         <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-bold text-green-700">
                           Completed
@@ -251,7 +271,6 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                       {!order.has_customer_design &&
                         !order.is_urgent &&
                         !isOnHold &&
-                        !isUnresponsive &&
                         !isCompleted && (
                           <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-bold text-gray-600">
                             Normal

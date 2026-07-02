@@ -11,20 +11,29 @@ type InlineStatusSelectProps = {
 };
 
 function getStatusClass(status: string) {
-  if (status === "Posted" || status === "Delivered") {
+  if (
+    status === "Posted" ||
+    status === "Delivered" ||
+    status === "Production: Posted" ||
+    status === "Production: Delivered"
+  ) {
     return "bg-green-100 text-green-700 border-green-200";
   }
 
-  if (status === "Packed" || status === "Ready for Pressing" || status === "Ready to be Cut") {
+  if (status.startsWith("Production:")) {
     return "bg-blue-100 text-blue-700 border-blue-200";
   }
 
-  if (status === "Printed" || status === "Submit for Printing") {
+  if (status.startsWith("DTF:")) {
     return "bg-purple-100 text-purple-700 border-purple-200";
   }
 
-  if (status === "Payment Made" || status === "Design Confirm") {
+  if (status.startsWith("Designer:")) {
     return "bg-orange-100 text-orange-700 border-orange-200";
+  }
+
+  if (status.startsWith("Sales:")) {
+    return "bg-sky-100 text-sky-700 border-sky-200";
   }
 
   return "bg-gray-100 text-gray-700 border-gray-200";
@@ -32,8 +41,22 @@ function getStatusClass(status: string) {
 
 export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
   const router = useRouter();
-  const [status, setStatus] = useState(order.order_status || "");
+  const initialStatus =
+    order.order_status === "Customer Unresponsive"
+      ? "Sales: Invoice Opened"
+      : order.order_status || "";
+  const [status, setStatus] = useState(initialStatus);
   const [updating, setUpdating] = useState(false);
+  const legacyStatus =
+    order.order_status &&
+    order.order_status !== "Customer Unresponsive" &&
+    !orderStatuses.includes(order.order_status)
+      ? order.order_status
+      : null;
+  const statusOptions =
+    legacyStatus
+      ? [legacyStatus, ...orderStatuses]
+      : orderStatuses;
 
   async function updateStatus(newStatus: string) {
     setStatus(newStatus);
@@ -47,7 +70,10 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
     };
 
     if (
-      (newStatus === "Posted" || newStatus === "Delivered") &&
+      (newStatus === "Posted" ||
+        newStatus === "Delivered" ||
+        newStatus === "Production: Posted" ||
+        newStatus === "Production: Delivered") &&
       !order.completion_date
     ) {
       updateData.completion_date = new Date().toISOString().slice(0, 10);
@@ -78,7 +104,7 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
         status
       )}`}
     >
-      {orderStatuses.map((item) => (
+      {statusOptions.map((item) => (
         <option key={item} value={item} className="bg-white text-gray-900">
           {item}
         </option>
