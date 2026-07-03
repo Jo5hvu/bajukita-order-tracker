@@ -1,4 +1,5 @@
 import { workflowSteps } from "@/lib/options";
+import { getMalayLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 
 type WorkflowProgressProps = {
@@ -29,11 +30,11 @@ export default function WorkflowProgress({ order }: WorkflowProgressProps) {
   return (
     <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-gray-900">Workflow Progress</h2>
+        <h2 className="text-xl font-bold text-gray-900">Progress Workflow</h2>
         <p className="text-sm text-gray-500">
-          Sales opens the invoice, Design prepares artwork and payment, DTF prints,
-          Production presses, then Postage closes the order. If stickers are not
-          enough, status sends the order back through Designer and DTF for reprint.
+          Sales buka invoice, Design sediakan artwork dan bayaran, DTF buat print,
+          Production buat pressing, kemudian Postage tutup tempahan. Jika sticker
+          tidak cukup, status akan hantar semula kepada Designer dan DTF untuk reprint.
         </p>
       </div>
 
@@ -67,7 +68,7 @@ export default function WorkflowProgress({ order }: WorkflowProgressProps) {
               </div>
 
               <p className="text-sm font-semibold text-gray-700">
-                {step.status}
+                {getMalayLabel(step.status)}
               </p>
               <p className="mt-2 text-xs text-gray-500">{step.description}</p>
             </div>

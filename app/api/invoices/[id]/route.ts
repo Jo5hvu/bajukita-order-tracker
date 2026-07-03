@@ -37,6 +37,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   );
 
   await workbook.xlsx.readFile(templatePath);
+  workbook.calcProperties.fullCalcOnLoad = true;
 
   const sheet = workbook.getWorksheet("STICKER");
 
@@ -82,6 +83,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   for (let index = 0; index < 6; index += 1) {
     const rowNumber = 15 + index;
     const item = orderItems[index];
+    const lineTotalFormula = `IFERROR(VALUE(SUBSTITUTE(G${rowNumber},"pcs",""))*H${rowNumber},IFERROR(G${rowNumber}*H${rowNumber},""))`;
 
     sheet.getCell(`A${rowNumber}`).value = item ? index + 1 : "";
     sheet.getCell(`B${rowNumber}`).value = item
@@ -93,7 +95,10 @@ export async function GET(_request: Request, { params }: RouteParams) {
       : "";
     sheet.getCell(`G${rowNumber}`).value = item ? `${item.quantity}pcs` : "";
     sheet.getCell(`H${rowNumber}`).value = item ? Number(item.unit_price || 0) : "";
-    sheet.getCell(`I${rowNumber}`).value = item ? Number(item.total_amount || 0) : "";
+    sheet.getCell(`I${rowNumber}`).value = {
+      formula: lineTotalFormula,
+      result: item ? Number(item.total_amount || 0) : 0,
+    };
     sheet.getCell(`B${rowNumber}`).alignment = { wrapText: true, vertical: "top" };
     if (item) {
       sheet.getRow(rowNumber).height = 54;
@@ -101,10 +106,16 @@ export async function GET(_request: Request, { params }: RouteParams) {
   }
 
   // Summary
-  sheet.getCell("I21").value = totalAmount;
+  sheet.getCell("I21").value = {
+    formula: "SUM(I15:I20)",
+    result: totalAmount,
+  };
   sheet.getCell("I22").value = 0;
   sheet.getCell("I23").value = 0;
-  sheet.getCell("I24").value = totalAmount;
+  sheet.getCell("I24").value = {
+    formula: "I21+I23-I22",
+    result: totalAmount,
+  };
 
   // Number formats
   sheet.getCell("I7").numFmt = "dd/mm/yyyy";

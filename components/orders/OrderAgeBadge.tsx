@@ -32,13 +32,13 @@ export default function OrderAgeBadge({ order }: OrderAgeBadgeProps) {
 
       {status === "Warning" && (
         <span className="text-xs font-semibold text-[#168A96]">
-          Attention
+          Perhatian
         </span>
       )}
 
       {status === "Overdue" && (
         <span className="text-xs font-semibold text-red-500">
-          Follow-up
+          Tindakan susulan
         </span>
       )}
     </div>

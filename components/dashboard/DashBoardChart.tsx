@@ -33,7 +33,7 @@ function DonutChart({
       >
         <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-white">
           <p className="text-3xl font-bold text-gray-900">{total}</p>
-          <p className="text-xs text-gray-500">orders</p>
+          <p className="text-xs text-gray-500">tempahan</p>
         </div>
       </div>
 
@@ -109,29 +109,29 @@ export default function DashboardCharts({ orders }: DashboardChartsProps) {
   return (
     <section className="grid gap-4 lg:grid-cols-3">
       <DonutChart
-        title="Order Completion Overview"
-        firstLabel="Active Orders"
+        title="Ringkasan Tempahan Selesai"
+        firstLabel="Tempahan Aktif"
         firstValue={activeOrders.length}
-        secondLabel="Completed Orders"
+        secondLabel="Tempahan Selesai"
         secondValue={completedOrders.length}
       />
 
       <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
-        <h3 className="text-lg font-bold text-gray-900">Active Order Health</h3>
+        <h3 className="text-lg font-bold text-gray-900">Kesihatan Tempahan Aktif</h3>
 
         <p className="mt-1 text-sm text-gray-500">
-          This chart only counts active orders, not completed orders.
+          Carta ini hanya mengira tempahan aktif, bukan tempahan selesai.
         </p>
 
         <div className="mt-6 space-y-5">
           <BarStat
-            label="On Track Active Orders"
+            label="Tempahan Aktif On Track"
             value={onTrackOrders}
             total={activeOrders.length}
           />
 
           <BarStat
-            label="Late / Urgent Active Orders"
+            label="Tempahan Aktif Lewat / Urgent"
             value={lateOrders}
             total={activeOrders.length}
           />
@@ -139,10 +139,10 @@ export default function DashboardCharts({ orders }: DashboardChartsProps) {
       </div>
 
       <DonutChart
-        title="3-Day Completion Performance"
-        firstLabel="Completed Within 3 Days"
+        title="Prestasi Siap Dalam 3 Hari"
+        firstLabel="Siap Dalam 3 Hari"
         firstValue={completedWithin3Days}
-        secondLabel="Completed After 3 Days"
+        secondLabel="Siap Selepas 3 Hari"
         secondValue={completedOrders.length - completedWithin3Days}
       />
     </section>

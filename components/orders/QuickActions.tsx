@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { orderStatuses } from "@/lib/options";
+import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getMalayLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 
 type QuickActionsProps = {
@@ -13,6 +14,7 @@ type QuickActionsProps = {
 export default function QuickActions({ order }: QuickActionsProps) {
   const router = useRouter();
   const [loadingStatus, setLoadingStatus] = useState("");
+  const actionStatuses = getDepartmentActionStatuses();
 
   async function updateStatus(status: string) {
     setLoadingStatus(status);
@@ -36,12 +38,12 @@ export default function QuickActions({ order }: QuickActionsProps) {
     setLoadingStatus("");
 
     if (error) {
-      alert(`Update failed: ${error.message}`);
+      alert(`Kemas kini gagal: ${error.message}`);
       return;
     }
 
     if (!data || data.length === 0) {
-      alert("No order was updated. Please check Supabase policy.");
+      alert("Tiada tempahan dikemas kini. Sila semak polisi Supabase.");
       return;
     }
 
@@ -50,17 +52,17 @@ export default function QuickActions({ order }: QuickActionsProps) {
 
   return (
     <div className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
-      <h2 className="text-xl font-bold text-gray-900">Quick Status Update</h2>
+      <h2 className="text-xl font-bold text-gray-900">Kemas Kini Status Pantas</h2>
 
       <p className="mt-1 text-sm text-gray-500">
-        Current status:{" "}
+        Status semasa:{" "}
         <span className="font-semibold text-[#168A96]">
-          {order.order_status || "-"}
+          {getMalayLabel(order.order_status)}
         </span>
       </p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {orderStatuses.map((status) => (
+        {actionStatuses.map((status) => (
           <button
             key={status}
             type="button"
@@ -72,7 +74,7 @@ export default function QuickActions({ order }: QuickActionsProps) {
                 : "bg-[#D7E6E4] text-[#073D4D]"
             }`}
           >
-            {loadingStatus === status ? "Updating..." : status}
+            {loadingStatus === status ? "Mengemas kini..." : getMalayLabel(status)}
           </button>
         ))}
       </div>

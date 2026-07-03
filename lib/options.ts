@@ -77,26 +77,26 @@ export const workflowSteps = [
   {
     department: "Sales",
     status: "Sales: Invoice Opened",
-    description: "Invoice opened and order details captured.",
+    description: "Invoice dibuka dan maklumat tempahan direkodkan.",
   },
   {
     department: "Designer",
     status: "Designer: Design In Progress",
-    description: "Designer works with customer and collects payment.",
+    description: "Designer urus design bersama pelanggan dan kutip bayaran.",
   },
   {
     department: "DTF Print",
     status: "DTF: Ready to Print",
-    description: "Approved DTF sticker artwork is sent for printing.",
+    description: "Artwork DTF yang diluluskan dihantar untuk print.",
   },
   {
     department: "Production",
     status: "Production: Ready for Pressing",
-    description: "Production presses the DTF sticker and prepares postage.",
+    description: "Production siapkan tempahan atau tanda isu DTF/baju tidak cukup.",
   },
   {
     department: "Postage",
     status: "Production: Posted",
-    description: "Parcel is posted or marked delivered.",
+    description: "Parcel dipos atau ditanda sudah dihantar.",
   },
 ];

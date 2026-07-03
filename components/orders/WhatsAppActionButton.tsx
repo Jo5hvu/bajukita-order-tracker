@@ -13,7 +13,7 @@ export default function WhatsAppActionButton({
   async function copyMessage() {
     const message = getWhatsAppMessage(order);
     await navigator.clipboard.writeText(message);
-    alert("WhatsApp message copied.");
+    alert("Mesej WhatsApp disalin.");
   }
 
   function openWhatsApp() {
@@ -27,7 +27,7 @@ export default function WhatsAppActionButton({
         onClick={openWhatsApp}
         className="rounded-2xl bg-green-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-green-700"
       >
-        Open WhatsApp Update
+        Buka Update WhatsApp
       </button>
 
       <button
@@ -35,7 +35,7 @@ export default function WhatsAppActionButton({
         onClick={copyMessage}
         className="rounded-2xl bg-green-50 px-5 py-3 text-sm font-bold text-green-700 shadow-sm hover:bg-green-100"
       >
-        Copy WhatsApp Message
+        Salin Mesej WhatsApp
       </button>
     </div>
   );

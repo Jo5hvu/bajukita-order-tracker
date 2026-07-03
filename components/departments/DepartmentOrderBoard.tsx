@@ -11,6 +11,7 @@ import {
   getDepartmentActionUpdates,
 } from "@/lib/departmentWorkflow";
 import { designers } from "@/lib/options";
+import { getMalayLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 import OrderAgeBadge from "@/components/orders/OrderAgeBadge";
 import StatusBadge from "@/components/orders/StatusBadge";
@@ -91,6 +92,14 @@ export default function DepartmentOrderBoard({
 
     if (!action) return;
 
+    const confirmed = window.confirm(
+      `Tukar status ${order.invoice_no} kepada "${getMalayLabel(
+        action.nextStatus
+      )}"?`
+    );
+
+    if (!confirmed) return;
+
     setUpdating(`${order.id}:${action.nextStatus}`);
     setErrorMessage("");
 
@@ -108,7 +117,7 @@ export default function DepartmentOrderBoard({
     }
 
     if (!data || data.length === 0) {
-      setErrorMessage("No order was updated. Please check Supabase policy.");
+      setErrorMessage("Tiada tempahan dikemas kini. Sila semak polisi Supabase.");
       return;
     }
 
@@ -121,12 +130,11 @@ export default function DepartmentOrderBoard({
         <div>
           <h2 className="text-xl font-bold text-gray-900">
             {selectedDesigner !== "All"
-              ? `${selectedDesigner}'s Designer Queue`
-              : `${config.shortLabel} Queue`}
+              ? `Queue Designer ${selectedDesigner}`
+              : `Queue ${config.shortLabel}`}
           </h2>
           <p className="text-sm text-gray-500">
-            Showing {queueOrders.length} of {totalDepartmentOrders} order
-            {totalDepartmentOrders === 1 ? "" : "s"} waiting here.
+            Memaparkan {queueOrders.length} daripada {totalDepartmentOrders} tempahan yang menunggu di sini.
           </p>
         </div>
 
@@ -134,7 +142,7 @@ export default function DepartmentOrderBoard({
           href="/orders/new"
           className="rounded-full bg-[#073D4D] px-5 py-3 text-center text-sm font-bold text-[#E6FFFA] shadow-sm"
         >
-          Add Order
+          Tambah Tempahan
         </Link>
       </div>
 
@@ -149,7 +157,7 @@ export default function DepartmentOrderBoard({
           type="text"
           value={searchValue}
           onChange={(event) => setSearchValue(event.target.value)}
-          placeholder="Search invoice / phone / customer"
+          placeholder="Cari invoice / telefon / pelanggan"
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         />
 
@@ -158,10 +166,10 @@ export default function DepartmentOrderBoard({
           onChange={(event) => setStatusValue(event.target.value)}
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
-          <option value="All">All Status</option>
+          <option value="All">Semua Status</option>
           {config.queueStatuses.map((status) => (
             <option key={status} value={status}>
-              {status}
+              {getMalayLabel(status)}
             </option>
           ))}
         </select>
@@ -171,7 +179,7 @@ export default function DepartmentOrderBoard({
           onChange={(event) => setDesignerValue(event.target.value)}
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
-          <option value="All">All Designer</option>
+          <option value="All">Semua Designer</option>
           {designers.map((designer) => (
             <option key={designer} value={designer}>
               {designer}
@@ -184,7 +192,7 @@ export default function DepartmentOrderBoard({
           onClick={clearFilters}
           className="rounded-2xl bg-[#D7E6E4] px-5 py-3 text-sm font-bold text-[#073D4D] hover:bg-[#D7E6E4]"
         >
-          Clear Filter
+          Reset Filter
         </button>
       </div>
 
@@ -193,17 +201,21 @@ export default function DepartmentOrderBoard({
           <thead>
             <tr className="border-b border-[#D7E6E4]/40 text-sm text-[#5F7376]">
               <th className="py-3">Invoice</th>
-              <th className="py-3">Customer</th>
+              <th className="py-3">Pelanggan</th>
               <th className="py-3">Designer</th>
               <th className="py-3">Status</th>
-              <th className="py-3">Days</th>
-              <th className="py-3">Action</th>
-              <th className="py-3">Open</th>
+              <th className="py-3">Hari</th>
+              <th className="py-3">Tindakan</th>
+              <th className="py-3">Buka</th>
             </tr>
           </thead>
 
           <tbody>
             {queueOrders.map((order) => {
+              const availableActions = config.actions
+                .map((action, index) => ({ action, index }))
+                .filter(({ action }) => canRunAction(order, action));
+
               return (
                 <tr key={order.id} className="border-b border-[#D7E6E4]/35 text-sm">
                   <td className="py-4 font-bold text-gray-900">
@@ -228,21 +240,19 @@ export default function DepartmentOrderBoard({
                   </td>
                   <td className="py-4">
                     <div className="flex flex-wrap gap-2">
-                      {config.actions.map((action, index) => {
-                        const disabled =
-                          updating === `${order.id}:${action.nextStatus}` ||
-                          !canRunAction(order, action);
-
+                      {availableActions.map(({ action, index }) => {
+                        const loading =
+                          updating === `${order.id}:${action.nextStatus}`;
                         return (
                           <button
                             key={action.nextStatus}
                             type="button"
-                            disabled={disabled}
+                            disabled={loading}
                             onClick={() => runAction(order, index)}
-                            className="rounded-full bg-[#D7E6E4] px-3 py-2 text-xs font-bold text-[#073D4D] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                            className="rounded-full border border-[#D7E6E4] bg-white px-3 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                           >
                             {updating === `${order.id}:${action.nextStatus}`
-                              ? "Updating..."
+                              ? "Mengemas kini..."
                               : action.label}
                           </button>
                         );
@@ -254,7 +264,7 @@ export default function DepartmentOrderBoard({
                       href={`/orders/${order.id}`}
                       className="font-semibold text-[#168A96]"
                     >
-                      Open
+                      Buka
                     </Link>
                   </td>
                 </tr>
@@ -264,7 +274,7 @@ export default function DepartmentOrderBoard({
             {queueOrders.length === 0 && (
               <tr>
                 <td colSpan={7} className="py-8 text-center text-gray-500">
-                  No orders in this department queue.
+                  Tiada tempahan dalam queue department ini.
                 </td>
               </tr>
             )}

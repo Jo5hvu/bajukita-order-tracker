@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { designers, orderStatuses } from "@/lib/options";
+import { designers } from "@/lib/options";
+import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getMalayLabel } from "@/lib/translations";
 
 type DashboardFiltersProps = {
   search?: string;
@@ -12,16 +14,16 @@ type DashboardFiltersProps = {
 };
 
 const views = [
-  { label: "Active", value: "active" },
+  { label: "Aktif", value: "active" },
   { label: "Sales", value: "sales" },
   { label: "Designer", value: "designer-work" },
   { label: "DTF Print", value: "dtf-print" },
   { label: "Production", value: "production" },
   { label: "Postage", value: "postage" },
-  { label: "Priority", value: "priority" },
-  { label: "On Hold", value: "on-hold" },
-  { label: "Completed", value: "completed" },
-  { label: "All", value: "all" },
+  { label: "Keutamaan", value: "priority" },
+  { label: "Ditahan", value: "on-hold" },
+  { label: "Selesai", value: "completed" },
+  { label: "Semua", value: "all" },
 ];
 
 export default function DashboardFilters({
@@ -37,6 +39,7 @@ export default function DashboardFilters({
   const [searchValue, setSearchValue] = useState(search);
   const [statusValue, setStatusValue] = useState(status);
   const [designerValue, setDesignerValue] = useState(designer);
+  const actionStatuses = getDepartmentActionStatuses();
 
   const updateUrl = useCallback(
     ({
@@ -106,9 +109,9 @@ export default function DashboardFilters({
   return (
     <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-gray-900">Filter Orders</h2>
+        <h2 className="text-xl font-bold text-gray-900">Filter Tempahan</h2>
         <p className="text-sm text-gray-500">
-          Filter updates automatically when you type or select an option.
+          Filter dikemas kini automatik apabila anda menaip atau memilih pilihan.
         </p>
       </div>
 
@@ -138,7 +141,7 @@ export default function DashboardFilters({
           type="text"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Search invoice / phone"
+          placeholder="Cari invoice / telefon"
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         />
 
@@ -147,10 +150,10 @@ export default function DashboardFilters({
           onChange={(e) => updateStatus(e.target.value)}
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
-          <option value="All">All Status</option>
-          {orderStatuses.map((item) => (
+          <option value="All">Semua Status</option>
+          {actionStatuses.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {getMalayLabel(item)}
             </option>
           ))}
         </select>
@@ -160,7 +163,7 @@ export default function DashboardFilters({
           onChange={(e) => updateDesigner(e.target.value)}
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
-          <option value="All">All Designer</option>
+          <option value="All">Semua Designer</option>
           {designers.map((item) => (
             <option key={item} value={item}>
               {item}
@@ -173,7 +176,7 @@ export default function DashboardFilters({
           onClick={clearFilter}
           className="rounded-2xl bg-gray-100 px-5 py-3 text-sm font-bold text-gray-700 hover:bg-gray-200"
         >
-          Clear Filter
+          Reset Filter
         </button>
       </div>
     </section>

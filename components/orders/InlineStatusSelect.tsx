@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { orderStatuses } from "@/lib/options";
+import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getMalayLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 
 type InlineStatusSelectProps = {
@@ -47,16 +48,17 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
       : order.order_status || "";
   const [status, setStatus] = useState(initialStatus);
   const [updating, setUpdating] = useState(false);
+  const actionStatuses = getDepartmentActionStatuses();
   const legacyStatus =
     order.order_status &&
     order.order_status !== "Customer Unresponsive" &&
-    !orderStatuses.includes(order.order_status)
+    !actionStatuses.includes(order.order_status)
       ? order.order_status
       : null;
   const statusOptions =
     legacyStatus
-      ? [legacyStatus, ...orderStatuses]
-      : orderStatuses;
+      ? [legacyStatus, ...actionStatuses]
+      : actionStatuses;
 
   async function updateStatus(newStatus: string) {
     setStatus(newStatus);
@@ -87,7 +89,7 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
     setUpdating(false);
 
     if (error) {
-      alert(`Failed to update status: ${error.message}`);
+      alert(`Gagal kemas kini status: ${error.message}`);
       setStatus(order.order_status || "");
       return;
     }
@@ -106,7 +108,7 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
     >
       {statusOptions.map((item) => (
         <option key={item} value={item} className="bg-white text-gray-900">
-          {item}
+          {getMalayLabel(item)}
         </option>
       ))}
     </select>

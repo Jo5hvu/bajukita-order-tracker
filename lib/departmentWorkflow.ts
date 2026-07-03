@@ -23,24 +23,29 @@ export type DepartmentConfig = {
 export const departments: DepartmentConfig[] = [
   {
     key: "sales",
-    label: "Sales Dashboard",
+    label: "Dashboard Sales",
     shortLabel: "Sales",
-    description: "Invoices opened by sales and waiting for a designer to attend.",
-    queueStatuses: ["Sales: Invoice Opened"],
+    description: "Invoice yang dibuka oleh sales dan tempahan pelanggan yang ditahan sementara.",
+    queueStatuses: ["Sales: Invoice Opened", "Customer on Hold"],
     actions: [
       {
-        label: "Customer on Hold",
+        label: "Tahan Pelanggan",
         nextStatus: "Customer on Hold",
         allowedFromStatuses: ["Sales: Invoice Opened"],
+      },
+      {
+        label: "Aktifkan Semula",
+        nextStatus: "Sales: Invoice Opened",
+        allowedFromStatuses: ["Customer on Hold"],
       },
     ],
   },
   {
     key: "designer",
-    label: "Designer Dashboard",
+    label: "Dashboard Designer",
     shortLabel: "Designer",
     description:
-      "New invoices, customer design work, payment collection and handoff to DTF print.",
+      "Invoice baru, kerja design pelanggan, kutipan bayaran dan handoff ke DTF print.",
     queueStatuses: [
       "Sales: Invoice Opened",
       "Designer: Waiting Customer Design",
@@ -48,45 +53,32 @@ export const departments: DepartmentConfig[] = [
       "Designer: Waiting Payment",
       "Designer: Payment Collected",
       "Designer: Sticker Not Enough",
+      "Designer: Sticker and Shirt Not Enough",
     ],
     actions: [
       {
-        label: "Start Attend",
-        nextStatus: "Designer: Design In Progress",
+        label: "Bayaran Diterima",
+        nextStatus: "Designer: Payment Collected",
         allowedFromStatuses: [
           "Sales: Invoice Opened",
           "Designer: Waiting Customer Design",
-        ],
-        updates: {
-          design_status: "Design In Progress",
-        },
-      },
-      {
-        label: "Waiting Payment",
-        nextStatus: "Designer: Waiting Payment",
-        allowedFromStatuses: [
           "Designer: Design In Progress",
-          "Designer: Payment Collected",
+          "Designer: Waiting Payment",
         ],
-        updates: {
-          design_status: "Approved",
-          full_payment_status: "Pending",
-        },
-      },
-      {
-        label: "Payment Collected",
-        nextStatus: "DTF: Ready to Print",
-        allowedFromStatuses: ["Designer: Waiting Payment"],
         updates: {
           payment_status: "Paid",
           full_payment_status: "Paid",
-          print_status: "Ready to Print",
+          design_status: "Approved",
         },
       },
       {
-        label: "Send Reprint DTF",
-        nextStatus: "DTF: Reprint Ready to Print",
-        allowedFromStatuses: ["Designer: Sticker Not Enough"],
+        label: "Print DTF",
+        nextStatus: "DTF: Ready to Print",
+        allowedFromStatuses: [
+          "Designer: Payment Collected",
+          "Designer: Sticker Not Enough",
+          "Designer: Sticker and Shirt Not Enough",
+        ],
         updates: {
           print_status: "Ready to Print",
         },
@@ -95,9 +87,9 @@ export const departments: DepartmentConfig[] = [
   },
   {
     key: "dtf",
-    label: "DTF Printer Dashboard",
+    label: "Dashboard Printer DTF",
     shortLabel: "DTF Printer",
-    description: "Paid orders that are ready to print, printing, or waiting for production.",
+    description: "Tempahan berbayar yang sedia untuk print, sedang print, atau menunggu production.",
     queueStatuses: [
       "DTF: Ready to Print",
       "DTF: Reprint Ready to Print",
@@ -107,25 +99,11 @@ export const departments: DepartmentConfig[] = [
     ],
     actions: [
       {
-        label: "Start Printing",
-        nextStatus: "DTF: Printing",
-        allowedFromStatuses: ["DTF: Ready to Print"],
-        updates: {
-          print_status: "Printing",
-        },
-      },
-      {
-        label: "Start Reprint",
-        nextStatus: "DTF: Reprint Printing",
-        allowedFromStatuses: ["DTF: Reprint Ready to Print"],
-        updates: {
-          print_status: "Printing",
-        },
-      },
-      {
-        label: "Mark Printed",
+        label: "Done Print",
         nextStatus: "Production: Ready for Pressing",
         allowedFromStatuses: [
+          "DTF: Ready to Print",
+          "DTF: Reprint Ready to Print",
           "DTF: Printing",
           "DTF: Reprint Printing",
           "DTF: Printed",
@@ -138,31 +116,46 @@ export const departments: DepartmentConfig[] = [
   },
   {
     key: "production",
-    label: "Production Dashboard",
+    label: "Dashboard Production",
     shortLabel: "Production",
-    description: "Printed transfers ready for pressing and order packing.",
+    description: "Transfer yang sudah print dan sedia untuk pressing serta packing tempahan.",
     queueStatuses: [
       "Production: Ready for Pressing",
-      "Production: Pressing",
-      "Production: Ready for Postage",
+      "Production: Shirt Not Enough",
     ],
     actions: [
       {
-        label: "Start Pressing",
-        nextStatus: "Production: Pressing",
-        allowedFromStatuses: ["Production: Ready for Pressing"],
-      },
-      {
-        label: "Ready Postage",
+        label: "Siap Untuk Dipos",
         nextStatus: "Production: Ready for Postage",
-        allowedFromStatuses: ["Production: Pressing"],
+        allowedFromStatuses: [
+          "Production: Ready for Pressing",
+          "Production: Shirt Not Enough",
+        ],
       },
       {
-        label: "Sticker Not Enough",
+        label: "DTF Sticker Tidak Cukup",
         nextStatus: "Designer: Sticker Not Enough",
         allowedFromStatuses: [
-          "Production: Pressing",
-          "Production: Ready for Postage",
+          "Production: Ready for Pressing",
+          "Production: Shirt Not Enough",
+        ],
+        updates: {
+          print_status: "Ready to Print",
+        },
+      },
+      {
+        label: "Baju Tidak Cukup",
+        nextStatus: "Production: Shirt Not Enough",
+        allowedFromStatuses: [
+          "Production: Ready for Pressing",
+        ],
+      },
+      {
+        label: "Sticker & Baju Tidak Cukup",
+        nextStatus: "Designer: Sticker and Shirt Not Enough",
+        allowedFromStatuses: [
+          "Production: Ready for Pressing",
+          "Production: Shirt Not Enough",
         ],
         updates: {
           print_status: "Ready to Print",
@@ -172,9 +165,9 @@ export const departments: DepartmentConfig[] = [
   },
   {
     key: "postage",
-    label: "Postage Dashboard",
+    label: "Dashboard Postage",
     shortLabel: "Postage",
-    description: "Packed orders waiting for courier, pickup, or final delivery closure.",
+    description: "Tempahan yang sudah packing dan menunggu courier, pickup, atau penutupan delivery.",
     queueStatuses: [
       "Production: Ready for Postage",
       "Production: Posted",
@@ -182,12 +175,12 @@ export const departments: DepartmentConfig[] = [
     ],
     actions: [
       {
-        label: "Mark Posted",
+        label: "Tanda Sudah Dipos",
         nextStatus: "Production: Posted",
         allowedFromStatuses: ["Production: Ready for Postage"],
       },
       {
-        label: "Mark Delivered",
+        label: "Tanda Sudah Dihantar",
         nextStatus: "Production: Delivered",
         allowedFromStatuses: ["Production: Posted"],
       },
@@ -197,6 +190,20 @@ export const departments: DepartmentConfig[] = [
 
 export function getDepartmentConfig(key: string) {
   return departments.find((department) => department.key === key);
+}
+
+export function getDepartmentActionStatuses() {
+  const statuses: string[] = [];
+
+  departments.forEach((department) => {
+    department.actions.forEach((action) => {
+      if (!statuses.includes(action.nextStatus)) {
+        statuses.push(action.nextStatus);
+      }
+    });
+  });
+
+  return statuses;
 }
 
 export function filterDepartmentOrders(orders: Order[], config: DepartmentConfig) {

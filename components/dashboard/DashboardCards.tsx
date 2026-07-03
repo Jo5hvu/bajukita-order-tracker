@@ -103,7 +103,7 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
 
   return [
     {
-      label: "Priority",
+      label: "Keutamaan",
       count: groups.priority,
       color: "#ef4444",
     },
@@ -133,12 +133,12 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       color: "#14b8a6",
     },
     {
-      label: "On Hold",
+      label: "Ditahan",
       count: groups.onHold,
       color: "#eab308",
     },
     {
-      label: "Completed",
+      label: "Selesai",
       count: groups.completed,
       color: "#22c55e",
     },
@@ -177,10 +177,10 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
     <section className="rounded-3xl border border-[#D7E6E4] bg-white/95 p-6 shadow-xl shadow-[#073D4D]/10">
       <div className="mb-6">
         <h2 className="text-xl font-bold text-gray-900">
-          Order Status Overview
+          Ringkasan Status Tempahan
         </h2>
         <p className="text-sm text-gray-500">
-          Counts are shown by category. Priority may overlap with other statuses.
+          Jumlah dipaparkan mengikut kategori. Keutamaan mungkin bertindih dengan status lain.
         </p>
       </div>
 
@@ -197,7 +197,7 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
                 {totalUniqueOrders}
               </p>
               <p className="text-sm font-semibold text-[#BFD6D4]">
-                Total Orders
+                Jumlah Tempahan
               </p>
             </div>
           </div>

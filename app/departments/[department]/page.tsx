@@ -54,7 +54,7 @@ export default async function DepartmentPage({
           }`}
         >
           <Link href="/" className="text-sm font-semibold text-[#168A96]">
-            Back to Main Dashboard
+            Kembali ke Dashboard Utama
           </Link>
 
           <div
@@ -64,7 +64,7 @@ export default async function DepartmentPage({
           >
             <div>
               <p className="text-sm font-bold text-[#168A96]">
-                Department Screen
+                Skrin Jabatan
               </p>
               <h1
                 className={`mt-1 font-bold text-gray-900 ${
@@ -102,7 +102,7 @@ export default async function DepartmentPage({
           {isDesignerScreen && (
             <div className="mt-3 border-t border-gray-100 pt-3">
               <p className="mb-2 text-sm font-bold text-gray-700">
-                Select Designer
+                Pilih Designer
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export default async function DepartmentPage({
                       : "bg-[#E7F2F0] text-[#073D4D]"
                   }`}
                 >
-                  All Designers
+                  Semua Designer
                 </Link>
 
                 {designers.map((designer) => (
@@ -139,7 +139,7 @@ export default async function DepartmentPage({
 
         {error ? (
           <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
-            <p className="text-red-600">Error loading orders: {error.message}</p>
+            <p className="text-red-600">Ralat memuatkan tempahan: {error.message}</p>
           </section>
         ) : (
           <DepartmentOrderBoard

@@ -28,7 +28,7 @@ export default function CustomerDesignToggle({
     setSaving(false);
 
     if (error) {
-      alert(`Failed to update customer design status: ${error.message}`);
+      alert(`Gagal kemas kini status design pelanggan: ${error.message}`);
       setHasDesign(Boolean(order.has_customer_design));
       return;
     }
@@ -48,10 +48,10 @@ export default function CustomerDesignToggle({
 
       <div>
         <p className="text-sm font-bold text-blue-700">
-          Customer already has artwork
+          Pelanggan sudah ada artwork
         </p>
         <p className="text-xs text-gray-500">
-          Prioritize this order because the customer has provided their artwork.
+          Utamakan tempahan ini kerana pelanggan sudah beri artwork.
         </p>
       </div>
     </label>

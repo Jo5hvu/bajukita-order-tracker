@@ -6,9 +6,20 @@ import DashboardCards from "@/components/dashboard/DashboardCards";
 import ExportOrdersButton from "@/components/dashboard/ExportOrdersButton";
 import LogoBackground from "@/components/layout/LogoBackground";
 import { departments } from "@/lib/departmentWorkflow";
+import { getMalayLabel } from "@/lib/translations";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+function getDepartmentCardStatuses(department: (typeof departments)[number]) {
+  if (department.key === "designer") {
+    return department.queueStatuses.filter((status) =>
+      status.startsWith("Designer:")
+    );
+  }
+
+  return department.queueStatuses;
+}
 
 export default async function HomePage() {
   const { data, error } = await supabase
@@ -20,7 +31,7 @@ export default async function HomePage() {
     return (
       <LogoBackground>
         <div className="mx-auto max-w-7xl">
-          <p className="text-red-600">Error loading orders: {error.message}</p>
+          <p className="text-red-600">Ralat memuatkan tempahan: {error.message}</p>
         </div>
       </LogoBackground>
     );
@@ -46,11 +57,11 @@ export default async function HomePage() {
 
             <div>
               <h1 className="text-3xl font-bold text-white">
-                Department Workflow Dashboard
+                Order Tracker
               </h1>
 
               <p className="text-[#BFD6D4]">
-                Track invoices from Sales to Design, DTF print, Production and Postage.
+                Pantau invoice dari Sales ke Design, DTF print, Production dan Postage.
               </p>
             </div>
           </div>
@@ -58,10 +69,24 @@ export default async function HomePage() {
           <div className="flex flex-col gap-3 sm:flex-row">
 
             <Link
+              href="/master-tracker"
+              className="rounded-full border border-[#38A7B2]/40 bg-white px-5 py-3 text-center font-semibold text-[#073D4D] shadow-sm"
+            >
+              Master Tracker
+            </Link>
+
+            <Link
               href="/stock"
               className="rounded-full border border-[#38A7B2]/40 bg-[#E6FFFA] px-5 py-3 text-center font-semibold text-[#073D4D] shadow-sm"
             >
-              View Stock
+              Lihat Stok
+            </Link>
+
+            <Link
+              href="/items"
+              className="rounded-full border border-[#38A7B2]/40 bg-[#E6FFFA] px-5 py-3 text-center font-semibold text-[#073D4D] shadow-sm"
+            >
+              Item Jualan
             </Link>
 
             <ExportOrdersButton orders={orders} />
@@ -71,12 +96,8 @@ export default async function HomePage() {
         <section className="rounded-3xl border border-[#D7E6E4] bg-white/95 p-6 shadow-xl shadow-[#073D4D]/10">
           <div className="mb-4">
             <h2 className="text-xl font-bold text-gray-900">
-              Department Screens
+              Department
             </h2>
-            <p className="text-sm text-gray-500">
-              Open a focused screen for each team. Orders move automatically when
-              their status changes.
-            </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -90,7 +111,7 @@ export default async function HomePage() {
                   {department.shortLabel}
                 </span>
                 <span className="mt-2 block text-xs font-medium text-gray-500">
-                  {department.queueStatuses.join(", ")}
+                  {getDepartmentCardStatuses(department).map(getMalayLabel).join(", ")}
                 </span>
               </Link>
             ))}

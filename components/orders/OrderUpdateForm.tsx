@@ -8,10 +8,11 @@ import FormSelect from "@/components/forms/FormSelect";
 import {
   deliveryMethods,
   designStatuses,
-  orderStatuses,
   paymentStatuses,
   printStatuses,
 } from "@/lib/options";
+import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getMalayOptionLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 
 type OrderUpdateFormProps = {
@@ -46,16 +47,17 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const actionStatuses = getDepartmentActionStatuses();
   const legacyStatus =
     order.order_status &&
     order.order_status !== "Customer Unresponsive" &&
-    !orderStatuses.includes(order.order_status)
+    !actionStatuses.includes(order.order_status)
       ? order.order_status
       : null;
   const statusOptions =
     legacyStatus
-      ? [legacyStatus, ...orderStatuses]
-      : orderStatuses;
+      ? [legacyStatus, ...actionStatuses]
+      : actionStatuses;
 
   function updateField(name: string, value: string) {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -102,9 +104,9 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
   return (
     <form onSubmit={handleUpdate} className="space-y-6 rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">Department Workflow</h2>
+        <h2 className="text-xl font-bold text-gray-900">Aliran Kerja Jabatan</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Update the handoff from Sales to Designer, DTF print, Production and Postage.
+          Kemas kini handoff dari Sales ke Designer, DTF print, Production dan Postage.
         </p>
       </div>
 
@@ -116,31 +118,35 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
 
       <section className="grid gap-4 md:grid-cols-2">
         <FormSelect
-          label="Main Workflow Status"
+          label="Status Workflow Utama"
           value={form.order_status}
           options={statusOptions}
           onChange={(v) => updateField("order_status", v)}
+          getOptionLabel={getMalayOptionLabel}
         />
 
         <FormSelect
-          label="Design Status"
+          label="Status Design"
           value={form.design_status}
           options={designStatuses}
           onChange={(v) => updateField("design_status", v)}
+          getOptionLabel={getMalayOptionLabel}
         />
 
         <FormSelect
-          label="Customer Payment"
+          label="Bayaran Pelanggan"
           value={form.payment_status}
           options={paymentStatuses}
           onChange={(v) => updateField("payment_status", v)}
+          getOptionLabel={getMalayOptionLabel}
         />
 
         <FormSelect
-          label="Full Payment"
+          label="Bayaran Penuh"
           value={form.full_payment_status}
           options={paymentStatuses}
           onChange={(v) => updateField("full_payment_status", v)}
+          getOptionLabel={getMalayOptionLabel}
         />
       </section>
 
@@ -149,31 +155,31 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
 
         <div className="grid gap-4 md:grid-cols-2">
           <FormInput
-            label="Assigned Date"
+            label="Tarikh Assign"
             type="date"
             value={form.assigned_date}
             onChange={(v) => updateField("assigned_date", v)}
           />
 
           <FormInput
-            label="Draft Sent Date"
+            label="Tarikh Draft Dihantar"
             type="date"
             value={form.draft_sent_date}
             onChange={(v) => updateField("draft_sent_date", v)}
           />
 
           <FormInput
-            label="Approval Date"
+            label="Tarikh Approval"
             type="date"
             value={form.approval_date}
             onChange={(v) => updateField("approval_date", v)}
           />
 
           <FormInput
-            label="DTF Design File Link"
+            label="Link Fail Design DTF"
             value={form.design_file_link}
             onChange={(v) => updateField("design_file_link", v)}
-            placeholder="Paste Google Drive / Canva / file link"
+            placeholder="Tampal link Google Drive / Canva / fail"
           />
         </div>
       </section>
@@ -182,47 +188,49 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
         <h3 className="mb-4 text-lg font-bold text-gray-900">DTF Print</h3>
 
         <FormSelect
-          label="Print Status"
+          label="Status Print"
           value={form.print_status}
           options={printStatuses}
           onChange={(v) => updateField("print_status", v)}
+          getOptionLabel={getMalayOptionLabel}
         />
       </section>
 
       <section>
-        <h3 className="mb-4 text-lg font-bold text-gray-900">Production and Postage</h3>
+        <h3 className="mb-4 text-lg font-bold text-gray-900">Production dan Postage</h3>
 
         <div className="grid gap-4 md:grid-cols-2">
           <FormSelect
-            label="Delivery Method"
+            label="Kaedah Delivery"
             value={form.delivery_method}
             options={deliveryMethods}
             onChange={(v) => updateField("delivery_method", v)}
+            getOptionLabel={getMalayOptionLabel}
           />
 
           <FormInput
             label="Courier"
             value={form.courier}
             onChange={(v) => updateField("courier", v)}
-            placeholder="Example: J&T / PosLaju / Pickup"
+            placeholder="Contoh: J&T / PosLaju / Pickup"
           />
 
           <FormInput
-            label="Tracking Number"
+            label="Nombor Tracking"
             value={form.tracking_no}
             onChange={(v) => updateField("tracking_no", v)}
-            placeholder="Example: 6300xxxxxxx"
+            placeholder="Contoh: 6300xxxxxxx"
           />
 
           <FormInput
-            label="Posted Date"
+            label="Tarikh Dipos"
             type="date"
             value={form.posted_date}
             onChange={(v) => updateField("posted_date", v)}
           />
 
           <FormInput
-            label="Completion Date"
+            label="Tarikh Siap"
             type="date"
             value={form.completion_date}
             onChange={(v) => updateField("completion_date", v)}
@@ -231,22 +239,22 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
       </section>
 
       <FormInput
-        label="Tracking / Pickup Note"
+        label="Nota Tracking / Pickup"
         value={form.tracking_pickup_note}
         onChange={(v) => updateField("tracking_pickup_note", v)}
-        placeholder="Example: J&T 6300xxxxxxx / Pickup at shop"
+        placeholder="Contoh: J&T 6300xxxxxxx / Pickup di kedai"
       />
 
       <label className="block">
         <span className="mb-2 block text-sm font-semibold text-gray-700">
-          Remarks
+          Catatan
         </span>
         <textarea
           value={form.remarks}
           onChange={(e) => updateField("remarks", e.target.value)}
           rows={4}
         className="w-full rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 outline-none focus:border-[#168A96]"
-          placeholder="Add customer request, issue, revision note, production note..."
+          placeholder="Tambah permintaan pelanggan, isu, nota revision, nota production..."
         />
       </label>
 
@@ -255,7 +263,7 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
         disabled={saving}
         className="w-full rounded-full bg-[#073D4D] px-5 py-4 font-bold text-[#E6FFFA] shadow-sm disabled:opacity-60"
       >
-        {saving ? "Updating..." : "Update Order"}
+        {saving ? "Mengemas kini..." : "Kemas Kini Tempahan"}
       </button>
     </form>
   );

@@ -26,7 +26,7 @@ export default function UrgentOrderToggle({ order }: UrgentOrderToggleProps) {
     setSaving(false);
 
     if (error) {
-      alert(`Failed to update urgent status: ${error.message}`);
+      alert(`Gagal kemas kini status urgent: ${error.message}`);
       setIsUrgent(Boolean(order.is_urgent));
       return;
     }
@@ -46,10 +46,10 @@ export default function UrgentOrderToggle({ order }: UrgentOrderToggleProps) {
 
       <div>
         <p className="text-sm font-bold text-red-700">
-          Mark order as urgent
+          Tanda tempahan sebagai urgent
         </p>
         <p className="text-xs text-gray-500">
-          Use this when customer requests a short turnaround time.
+          Guna ini apabila pelanggan minta tempahan disiapkan cepat.
         </p>
       </div>
     </label>

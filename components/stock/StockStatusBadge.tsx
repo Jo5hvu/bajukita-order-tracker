@@ -3,6 +3,13 @@ type StockStatusBadgeProps = {
 };
 
 export default function StockStatusBadge({ status }: StockStatusBadgeProps) {
+  const label =
+    status === "Out of Stock"
+      ? "Stok Habis"
+      : status === "Low Stock"
+      ? "Stok Rendah"
+      : "OK";
+
   const className =
     status === "Out of Stock"
       ? "bg-red-100 text-red-700"
@@ -12,7 +19,7 @@ export default function StockStatusBadge({ status }: StockStatusBadgeProps) {
 
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold ${className}`}>
-      {status}
+      {label}
     </span>
   );
 }

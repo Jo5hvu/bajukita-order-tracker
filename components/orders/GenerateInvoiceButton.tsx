@@ -17,7 +17,7 @@ export default function GenerateInvoiceButton({
       onClick={downloadInvoice}
       className="rounded-full bg-green-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-green-700"
     >
-      Generate Invoice Excel
+      Jana Invoice Excel
     </button>
   );
 }

@@ -13,6 +13,8 @@ import WhatsAppActionButton from "@/components/orders/WhatsAppActionButton";
 import CustomerDesignToggle from "@/components/orders/CustomerDesignToggle";
 import WorkflowProgress from "@/components/orders/WorkflowProgress";
 import { getOrderItemsSummary } from "@/lib/orderItems";
+import { fallbackSalesItems } from "@/lib/salesItems";
+import type { SalesItem } from "@/types/salesItem";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -36,7 +38,13 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
     notFound();
   }
 
+  const { data: salesItemsData } = await supabase
+    .from("sales_items")
+    .select("*")
+    .order("item_name", { ascending: true });
+
   const order = data as Order;
+  const salesItems = (salesItemsData || fallbackSalesItems) as SalesItem[];
   const itemSummary = getOrderItemsSummary(order);
   const firstItem = itemSummary.firstItem;
 
@@ -45,12 +53,12 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
       <div className="mx-auto max-w-7xl space-y-6">
         <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
           <Link href="/" className="text-sm font-semibold text-[#168A96]">
-            Back to Dashboard
+            Kembali ke Dashboard
           </Link>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
             <div>
-              <p className="text-sm font-bold text-[#168A96]">Order Detail</p>
+              <p className="text-sm font-bold text-[#168A96]">Maklumat Tempahan</p>
 
               <h1 className="mt-1 text-3xl font-bold text-gray-900">
                 {order.invoice_no}
@@ -63,14 +71,14 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               <div className="mt-4 flex flex-wrap gap-2 text-sm text-gray-600">
                 <span className="rounded-full bg-gray-100 px-3 py-1">
                   {itemSummary.itemCount > 1
-                    ? `${itemSummary.itemCount} items`
+                    ? `${itemSummary.itemCount} item`
                     : firstItem?.material || order.material || "-"}
                 </span>
 
                 <span className="rounded-full bg-gray-100 px-3 py-1">
                   {itemSummary.itemCount > 1
-                    ? "Multiple sizes"
-                    : `Size ${firstItem?.size || order.size || order.shape || "-"}`}
+                    ? "Pelbagai saiz"
+                    : `Saiz ${firstItem?.size || order.size || order.shape || "-"}`}
                 </span>
 
                 <span className="rounded-full bg-gray-100 px-3 py-1">
@@ -88,10 +96,10 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
                     <thead className="bg-gray-50 text-gray-500">
                       <tr>
                         <th className="px-4 py-3">Item</th>
-                        <th className="px-4 py-3">Size</th>
+                        <th className="px-4 py-3">Saiz</th>
                         <th className="px-4 py-3">Qty</th>
                         <th className="px-4 py-3">Unit</th>
-                        <th className="px-4 py-3">Total</th>
+                        <th className="px-4 py-3">Jumlah</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -119,7 +127,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             <div className="flex flex-col gap-3 rounded-3xl bg-gray-50 p-5">
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
-                  Current Status
+                  Status Semasa
                 </p>
                 <StatusBadge label={order.order_status} />
               </div>
@@ -137,16 +145,16 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
         <WorkflowProgress order={order} />
 
-        <FullOrderEditForm order={order} />
+        <FullOrderEditForm order={order} salesItems={salesItems} />
 
         <OrderUpdateForm order={order} />
 
         <section className="rounded-3xl border border-red-100 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-xl font-bold text-red-700">Danger Zone</h2>
+              <h2 className="text-xl font-bold text-red-700">Zon Bahaya</h2>
               <p className="text-sm text-gray-500">
-                Delete this order only if it was created by mistake.
+                Padam tempahan ini hanya jika ia dibuat secara tersilap.
               </p>
             </div>
 

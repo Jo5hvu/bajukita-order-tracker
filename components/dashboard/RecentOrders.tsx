@@ -120,17 +120,17 @@ function getOrderSortScore(order: Order) {
 }
 
 function getViewTitle(view: string) {
-  if (view === "sales") return "Sales Queue";
-  if (view === "designer-work") return "Designer Queue";
-  if (view === "dtf-print") return "DTF Print Queue";
-  if (view === "production") return "Production Queue";
-  if (view === "postage") return "Postage Queue";
-  if (view === "priority") return "Priority Orders";
-  if (view === "on-hold") return "Customer On Hold Orders";
-  if (view === "completed") return "Completed Orders";
-  if (view === "all") return "All Orders";
+  if (view === "sales") return "Queue Sales";
+  if (view === "designer-work") return "Queue Designer";
+  if (view === "dtf-print") return "Queue DTF Print";
+  if (view === "production") return "Queue Production";
+  if (view === "postage") return "Queue Postage";
+  if (view === "priority") return "Tempahan Keutamaan";
+  if (view === "on-hold") return "Tempahan Pelanggan Ditahan";
+  if (view === "completed") return "Tempahan Selesai";
+  if (view === "all") return "Semua Tempahan";
 
-  return "Active Orders";
+  return "Tempahan Aktif";
 }
 
 export default function RecentOrders({ orders }: RecentOrdersProps) {
@@ -178,8 +178,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
           {getViewTitle(view)}
         </h2>
         <p className="text-sm text-gray-500">
-          Showing {dashboardOrders.length} order
-          {dashboardOrders.length === 1 ? "" : "s"} for this view.
+          Memaparkan {dashboardOrders.length} tempahan untuk paparan ini.
         </p>
       </div>
 
@@ -188,13 +187,13 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
           <thead className="sticky top-0 bg-white">
             <tr className="border-b text-sm text-gray-500">
               <th className="py-3">Invoice</th>
-              <th className="py-3">Customer</th>
-              <th className="py-3">Order Info</th>
+              <th className="py-3">Pelanggan</th>
+              <th className="py-3">Info Tempahan</th>
               <th className="py-3">Designer</th>
-              <th className="py-3">Badges</th>
+              <th className="py-3">Label</th>
               <th className="py-3">Status</th>
-              <th className="py-3">Days</th>
-              <th className="py-3">Open</th>
+              <th className="py-3">Hari</th>
+              <th className="py-3">Buka</th>
             </tr>
           </thead>
 
@@ -230,8 +229,8 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                       </span>
                       <span className="text-xs text-gray-500">
                         {itemSummary.itemCount > 1
-                          ? `${itemSummary.itemCount} items`
-                          : `Size ${firstItem?.size || order.size || order.shape || "-"}`}{" "}
+                          ? `${itemSummary.itemCount} item`
+                          : `Saiz ${firstItem?.size || order.size || order.shape || "-"}`}{" "}
                         | {itemSummary.totalQuantity || order.quantity || 0} pcs | RM{" "}
                         {Number(itemSummary.totalAmount || order.total_amount || 0).toFixed(2)}
                       </span>
@@ -246,7 +245,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                     <div className="flex flex-wrap gap-1">
                       {order.has_customer_design && (
                         <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-bold text-blue-700">
-                          Customer Artwork
+                          Artwork Pelanggan
                         </span>
                       )}
 
@@ -258,13 +257,13 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
 
                       {isOnHold && (
                         <span className="rounded-full bg-[#D7E6E4] px-2 py-1 text-xs font-bold text-[#073D4D]">
-                          On Hold
+                          Ditahan
                         </span>
                       )}
 
                       {isCompleted && (
                         <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-bold text-green-700">
-                          Completed
+                          Selesai
                         </span>
                       )}
 
@@ -292,7 +291,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
                       href={`/orders/${order.id}`}
                       className="font-semibold text-[#168A96]"
                     >
-                      Open
+                      Buka
                     </Link>
                   </td>
                 </tr>
@@ -302,7 +301,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
             {dashboardOrders.length === 0 && (
               <tr>
                 <td colSpan={8} className="py-6 text-center text-gray-500">
-                  No orders found for this view.
+                  Tiada tempahan dijumpai untuk paparan ini.
                 </td>
               </tr>
             )}

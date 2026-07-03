@@ -3,6 +3,7 @@ type FormSelectProps = {
   value: string;
   options: string[];
   onChange: (value: string) => void;
+  getOptionLabel?: (value: string) => string;
 };
 
 export default function FormSelect({
@@ -10,6 +11,7 @@ export default function FormSelect({
   value,
   options,
   onChange,
+  getOptionLabel,
 }: FormSelectProps) {
   return (
     <label className="block">
@@ -24,7 +26,7 @@ export default function FormSelect({
       >
         {options.map((option) => (
           <option key={option} value={option} className="text-gray-900">
-            {option}
+            {getOptionLabel ? getOptionLabel(option) : option}
           </option>
         ))}
       </select>

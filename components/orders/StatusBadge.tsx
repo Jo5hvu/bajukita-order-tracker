@@ -1,12 +1,15 @@
+import { getMalayLabel } from "@/lib/translations";
+
 type StatusBadgeProps = {
   label?: string | null;
 };
 
 export default function StatusBadge({ label }: StatusBadgeProps) {
   const status = label || "-";
+  const normalizedStatus = status.trim().toLowerCase();
 
   const className =
-    status === "Customer On Hold"
+    normalizedStatus === "customer on hold"
       ? "bg-[#D7E6E4] text-[#073D4D]"
       : status === "Delivered" ||
         status === "Posted" ||
@@ -25,7 +28,7 @@ export default function StatusBadge({ label }: StatusBadgeProps) {
 
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold ${className}`}>
-      {status}
+      {getMalayLabel(status)}
     </span>
   );
 }

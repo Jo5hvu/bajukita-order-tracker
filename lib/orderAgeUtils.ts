@@ -17,7 +17,6 @@ export function countWorkingDays(startDate: string | null) {
   while (current <= today) {
     const day = current.getDay();
 
-    // 0 = Sunday, 6 = Saturday
     if (day !== 0 && day !== 6) {
       workingDays++;
     }
@@ -54,12 +53,12 @@ export function getOrderAgeLabel(order: Order) {
   const workingDays = countWorkingDays(order.order_date);
 
   if (order.is_urgent) {
-    return `Urgent • ${workingDays} working days`;
+    return `Urgent - ${workingDays} hari bekerja`;
   }
 
   if (workingDays === 1) {
-    return "1 working day";
+    return "1 hari bekerja";
   }
 
-  return `${workingDays} working days`;
+  return `${workingDays} hari bekerja`;
 }

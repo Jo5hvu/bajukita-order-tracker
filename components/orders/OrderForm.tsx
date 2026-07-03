@@ -5,9 +5,16 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import FormInput from "@/components/forms/FormInput";
 import FormSelect from "@/components/forms/FormSelect";
-import { designers, materials, shirtSizes } from "@/lib/options";
+import { designers, shirtSizes } from "@/lib/options";
 import { generateFolderName } from "@/lib/orderUtils";
-import { calculateShirtTotal, getShirtUnitPrice } from "@/lib/shirtPricing";
+import { extraSizePrices, getShirtUnitPrice } from "@/lib/shirtPricing";
+import { getMalayOptionLabel } from "@/lib/translations";
+import {
+  getActiveSalesItems,
+  getSalesItemNames,
+  getSalesItemPrice,
+} from "@/lib/salesItems";
+import type { SalesItem } from "@/types/salesItem";
 
 type FormItem = {
   material: string;
@@ -19,23 +26,38 @@ type FormItem = {
 
 type SubmitAction = "save" | "save-and-excel";
 
-const emptyItem: FormItem = {
-  material: "Lengan Pendek microfiber",
-  size: "S",
-  quantity: "",
-  unit_price: "",
-  total_amount: "",
+type OrderFormProps = {
+  salesItems: SalesItem[];
 };
 
-function calculateItem(item: FormItem) {
+function getDefaultItem(salesItems: SalesItem[]): FormItem {
+  return {
+    material: getActiveSalesItems(salesItems)[0]?.item_name || "Lengan Pendek microfiber",
+    size: "S",
+    quantity: "",
+    unit_price: "",
+    total_amount: "",
+  };
+}
+
+function getSalesUnitPrice(item: FormItem, salesItems: SalesItem[]) {
+  const hasSalesItem = salesItems.some(
+    (salesItem) => salesItem.item_name === item.material
+  );
+  const basePrice = hasSalesItem
+    ? getSalesItemPrice(salesItems, item.material)
+    : getShirtUnitPrice(item.material, "S");
+  const extraSizePrice =
+    extraSizePrices[item.size as keyof typeof extraSizePrices] || 0;
+
+  return basePrice + extraSizePrice;
+}
+
+function calculateItem(item: FormItem, salesItems: SalesItem[]) {
   const unitPrice = item.unit_price
     ? Number(item.unit_price || 0)
-    : getShirtUnitPrice(item.material, item.size);
-  const totalAmount = calculateShirtTotal(
-    item.material,
-    item.size,
-    Number(item.quantity || 0)
-  );
+    : getSalesUnitPrice(item, salesItems);
+  const totalAmount = unitPrice * Math.max(Number(item.quantity || 0), 0);
 
   return {
     ...item,
@@ -47,8 +69,11 @@ function calculateItem(item: FormItem) {
   };
 }
 
-export default function OrderForm() {
+export default function OrderForm({ salesItems }: OrderFormProps) {
   const router = useRouter();
+  const activeSalesItems = getActiveSalesItems(salesItems);
+  const materialOptions = getSalesItemNames(activeSalesItems);
+  const emptyItem = getDefaultItem(salesItems);
 
   const [form, setForm] = useState({
     invoice_no: "",
@@ -80,15 +105,15 @@ export default function OrderForm() {
         const nextItem = { ...item, [field]: value };
 
         if (field === "material" || field === "size") {
-          const unitPrice = getShirtUnitPrice(nextItem.material, nextItem.size);
+          const unitPrice = getSalesUnitPrice(nextItem, salesItems);
           return calculateItem({
             ...nextItem,
             unit_price: unitPrice.toFixed(2),
-          });
+          }, salesItems);
         }
 
         if (field === "quantity" || field === "unit_price") {
-          return calculateItem(nextItem);
+          return calculateItem(nextItem, salesItems);
         }
 
         return nextItem;
@@ -109,7 +134,7 @@ export default function OrderForm() {
   }
 
   function calculateAllItems() {
-    setItems((prev) => prev.map((item) => calculateItem(item)));
+    setItems((prev) => prev.map((item) => calculateItem(item, salesItems)));
   }
 
   const folderName = generateFolderName(
@@ -120,7 +145,7 @@ export default function OrderForm() {
   );
 
   const validItems = items
-    .map((item) => calculateItem(item))
+    .map((item) => calculateItem(item, salesItems))
     .filter((item) => item.material && Number(item.quantity || 0) > 0)
     .map((item) => ({
       material: item.material,
@@ -139,7 +164,7 @@ export default function OrderForm() {
     e.preventDefault();
 
     if (validItems.length === 0) {
-      setErrorMessage("Please add at least one item with quantity.");
+      setErrorMessage("Sila tambah sekurang-kurangnya satu item dengan kuantiti.");
       return;
     }
 
@@ -192,7 +217,7 @@ export default function OrderForm() {
 
       if (error.message.includes("orders_invoice_no_key")) {
         setErrorMessage(
-          "This invoice number already exists. Please use a different invoice number."
+          "Nombor invoice ini sudah wujud. Sila guna nombor invoice lain."
         );
       } else {
         setErrorMessage(error.message);
@@ -225,34 +250,34 @@ export default function OrderForm() {
       )}
 
       <section>
-        <h2 className="mb-4 text-xl font-bold text-gray-900">Order Details</h2>
+        <h2 className="mb-4 text-xl font-bold text-gray-900">Maklumat Tempahan</h2>
 
         <div className="grid gap-4 md:grid-cols-2">
           <FormInput
-            label="Invoice Number"
+            label="Nombor Invoice"
             value={form.invoice_no}
             onChange={(v) => updateField("invoice_no", v)}
-            placeholder="Example: BJK1606101"
+            placeholder="Contoh: BJK1606101"
             required
           />
 
           <FormInput
-            label="Customer Phone Number"
+            label="Nombor Telefon Pelanggan"
             value={form.customer_phone}
             onChange={(v) => updateField("customer_phone", v)}
-            placeholder="Example: 0123456789"
+            placeholder="Contoh: 0123456789"
             required
           />
 
           <FormSelect
-            label="Assigned Designer"
+            label="Designer Ditugaskan"
             value={form.designer_name}
             options={designers}
             onChange={(v) => updateField("designer_name", v)}
           />
 
           <FormInput
-            label="Production Type"
+            label="Jenis Production"
             value={form.cutting_type}
             onChange={(v) => updateField("cutting_type", v)}
             placeholder="Print baju"
@@ -263,9 +288,9 @@ export default function OrderForm() {
       <section>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Items Ordered</h2>
+            <h2 className="text-xl font-bold text-gray-900">Item Ditempah</h2>
             <p className="text-sm text-gray-500">
-              Add up to 6 shirt items for one customer order.
+              Tambah sehingga 6 item baju untuk satu tempahan pelanggan.
             </p>
           </div>
 
@@ -275,7 +300,7 @@ export default function OrderForm() {
             disabled={items.length >= 6}
             className="rounded-full bg-[#D7E6E4] px-5 py-3 text-sm font-bold text-[#073D4D] disabled:opacity-50"
           >
-            Add Item
+            Tambah Item
           </button>
         </div>
 
@@ -294,7 +319,7 @@ export default function OrderForm() {
                     onClick={() => removeItem(index)}
                     className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700"
                   >
-                    Remove
+                    Buang
                   </button>
                 )}
               </div>
@@ -303,7 +328,7 @@ export default function OrderForm() {
                 <FormSelect
                   label="Jenis Baju"
                   value={item.material}
-                  options={materials}
+                  options={materialOptions}
                   onChange={(v) => updateItem(index, "material", v)}
                 />
 
@@ -315,18 +340,18 @@ export default function OrderForm() {
                 />
 
                 <FormInput
-                  label="Quantity"
+                  label="Kuantiti"
                   type="number"
                   step="1"
                   min="1"
                   value={item.quantity}
                   onChange={(v) => updateItem(index, "quantity", v)}
-                  placeholder="Example: 10"
+                  placeholder="Contoh: 10"
                   required={index === 0}
                 />
 
                 <FormInput
-                  label="Unit Price (RM)"
+                  label="Harga Seunit (RM)"
                   type="number"
                   step="0.01"
                   min="0"
@@ -336,7 +361,7 @@ export default function OrderForm() {
                 />
 
                 <FormInput
-                  label="Line Total (RM)"
+                  label="Jumlah Baris (RM)"
                   type="number"
                   step="0.01"
                   min="0"
@@ -351,7 +376,7 @@ export default function OrderForm() {
 
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
           <div className="rounded-2xl bg-[#E7F2F0] p-4">
-            <p className="text-sm text-gray-500">Order Total</p>
+            <p className="text-sm text-gray-500">Jumlah Tempahan</p>
             <p className="text-2xl font-bold text-gray-900">
               {totalQuantity} pcs | RM {totalAmount.toFixed(2)}
             </p>
@@ -362,7 +387,7 @@ export default function OrderForm() {
             onClick={calculateAllItems}
             className="rounded-2xl bg-green-600 px-5 py-3 font-bold text-white transition-colors hover:bg-green-700"
           >
-            Calculate All
+            Kira Semua
           </button>
         </div>
       </section>
@@ -377,9 +402,9 @@ export default function OrderForm() {
           />
 
           <div>
-            <p className="font-bold text-gray-900">Customer already has artwork</p>
+            <p className="font-bold text-gray-900">Pelanggan sudah ada artwork</p>
             <p className="text-sm text-gray-500">
-              Mark this if customer provided their own artwork file.
+              Tanda ini jika pelanggan beri fail artwork sendiri.
             </p>
           </div>
         </label>
@@ -393,9 +418,9 @@ export default function OrderForm() {
           />
 
           <div>
-            <p className="font-bold text-gray-900">Mark as Urgent Order</p>
+            <p className="font-bold text-gray-900">Tanda sebagai tempahan urgent</p>
             <p className="text-sm text-gray-500">
-              Use this when customer wants the order completed in a short period of time.
+              Guna ini jika pelanggan mahu tempahan disiapkan dalam masa singkat.
             </p>
           </div>
         </label>
@@ -403,11 +428,11 @@ export default function OrderForm() {
 
       <section>
         <h2 className="mb-4 text-xl font-bold text-gray-900">
-          Local Folder Reference
+          Rujukan Folder Local
         </h2>
 
         <div className="rounded-2xl bg-[#E7F2F0] p-4">
-          <p className="text-sm text-gray-500">Generated Folder Name</p>
+          <p className="text-sm text-gray-500">Nama Folder Dijana</p>
           <p className="mt-1 break-all font-semibold text-gray-900">
             {folderName}
           </p>
@@ -416,13 +441,13 @@ export default function OrderForm() {
 
       <section>
         <h2 className="mb-4 text-xl font-bold text-gray-900">
-          Starting Status
+          Status Permulaan
         </h2>
 
         <div className="rounded-2xl bg-gray-50 p-4">
-          <p className="text-sm text-gray-500">Order Status</p>
+          <p className="text-sm text-gray-500">Status Tempahan</p>
           <p className="mt-1 font-semibold text-gray-900">
-            Sales: Invoice Opened
+            {getMalayOptionLabel("Sales: Invoice Opened")}
           </p>
         </div>
       </section>
@@ -435,7 +460,7 @@ export default function OrderForm() {
           disabled={saving}
           className="w-full rounded-full bg-[#073D4D] px-5 py-4 font-bold text-[#E6FFFA] shadow-sm disabled:opacity-60"
         >
-          {savingAction === "save" ? "Saving..." : "Save Order"}
+          {savingAction === "save" ? "Menyimpan..." : "Simpan Tempahan"}
         </button>
 
         <button
@@ -446,8 +471,8 @@ export default function OrderForm() {
           className="w-full rounded-full border border-green-200 bg-green-50 px-5 py-4 font-bold text-green-700 shadow-sm disabled:opacity-60"
         >
           {savingAction === "save-and-excel"
-            ? "Saving..."
-            : "Save and Generate Invoice"}
+            ? "Menyimpan..."
+            : "Simpan dan Jana Invoice"}
         </button>
       </div>
     </form>

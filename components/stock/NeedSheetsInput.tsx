@@ -30,7 +30,7 @@ export default function NeededSheetsInput({
     setSaving(false);
 
     if (error) {
-      alert(`Failed to update needed sheets: ${error.message}`);
+      alert(`Gagal kemas kini unit diperlukan: ${error.message}`);
       return;
     }
 
@@ -53,7 +53,7 @@ export default function NeededSheetsInput({
         disabled={saving}
         className="rounded-xl bg-[#073D4D] px-3 py-2 text-xs font-bold text-[#E6FFFA] disabled:opacity-60"
       >
-        {saving ? "Saving" : "Save"}
+        {saving ? "Menyimpan" : "Simpan"}
       </button>
     </div>
   );

@@ -1,100 +1,106 @@
-import type { StockMaterial } from "@/types/stock";
-import NeededSheetsInput from "@/components/stock/NeedSheetsInput";
+import type { Order } from "@/types/order";
+import { normalizeOrderItems } from "@/lib/orderItems";
 
 type StockTableProps = {
-  materials: StockMaterial[];
+  orders: Order[];
 };
 
-function getStockStatus(balance: number) {
-  if (balance < 0) {
-    return {
-      label: "Not Enough",
-      className: "bg-red-100 text-red-700",
-    };
-  }
+type OrderedItemSummary = {
+  key: string;
+  material: string;
+  size: string;
+  totalQuantity: number;
+  orderCount: number;
+};
 
-  if (balance === 0) {
-    return {
-      label: "Exact Stock",
-      className: "bg-[#D7E6E4] text-[#073D4D]",
-    };
-  }
+function getOrderedItemSummaries(orders: Order[]) {
+  const summaries = new Map<string, OrderedItemSummary>();
 
-  return {
-    label: "Enough",
-    className: "bg-green-100 text-green-700",
-  };
+  orders.forEach((order) => {
+    normalizeOrderItems(order).forEach((item) => {
+      const material = item.material || "-";
+      const size = item.size || "-";
+      const key = `${material}__${size}`;
+      const existing = summaries.get(key);
+
+      if (existing) {
+        existing.totalQuantity += item.quantity;
+        existing.orderCount += 1;
+        return;
+      }
+
+      summaries.set(key, {
+        key,
+        material,
+        size,
+        totalQuantity: item.quantity,
+        orderCount: 1,
+      });
+    });
+  });
+
+  return Array.from(summaries.values()).sort((a, b) => {
+    if (a.material !== b.material) {
+      return a.material.localeCompare(b.material);
+    }
+
+    return a.size.localeCompare(b.size);
+  });
 }
 
-export default function StockTable({ materials }: StockTableProps) {
+export default function StockTable({ orders }: StockTableProps) {
+  const orderedItems = getOrderedItemSummaries(orders);
+  const totalPcs = orderedItems.reduce(
+    (sum, item) => sum + item.totalQuantity,
+    0
+  );
+
   return (
     <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
       <div className="mb-4">
-        <h2 className="text-xl font-bold text-gray-900">Current Stock</h2>
+        <h2 className="text-xl font-bold text-gray-900">Jumlah Item Ditempah</h2>
         <p className="text-sm text-gray-500">
-          Manually enter the current needed units for active production.
+          Jumlah ini dikira daripada semua tempahan yang direkodkan dalam sistem.
         </p>
       </div>
 
+      <div className="mb-5 rounded-2xl bg-[#E7F2F0] p-4">
+        <p className="text-sm text-gray-500">Jumlah Keseluruhan</p>
+        <p className="text-2xl font-bold text-gray-900">{totalPcs} pcs</p>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[850px] text-left">
+        <table className="w-full min-w-[650px] text-left">
           <thead>
             <tr className="border-b text-sm text-gray-500">
-              <th className="py-3">Material</th>
-              <th className="py-3">Current Stock</th>
-              <th className="py-3">Current Needed Units</th>
-              <th className="py-3">Balance After Needed Units</th>
-              <th className="py-3">Status</th>
+              <th className="py-3">Jenis Baju</th>
+              <th className="py-3">Saiz</th>
+              <th className="py-3">Jumlah Pcs Ditempah</th>
+              <th className="py-3">Jumlah Line Order</th>
             </tr>
           </thead>
 
           <tbody>
-            {materials.map((material) => {
-              const currentStock = Number(material.current_stock || 0);
-              const neededSheets = Number(material.current_needed_sheets || 0);
-              const balance = currentStock - neededSheets;
-              const status = getStockStatus(balance);
+            {orderedItems.map((item) => (
+              <tr key={item.key} className="border-b text-sm">
+                <td className="py-4 font-semibold text-gray-900">
+                  {item.material}
+                </td>
 
-              return (
-                <tr key={material.id} className="border-b text-sm">
-                  <td className="py-4 font-semibold text-gray-900">
-                    {material.material_name}
-                  </td>
+                <td className="py-4 text-gray-700">{item.size}</td>
 
-                  <td className="py-4 text-gray-700">
-                    {currentStock} units
-                  </td>
+                <td className="py-4 font-bold text-gray-900">
+                  {item.totalQuantity} pcs
+                </td>
 
-                  <td className="py-4 text-gray-700">
-                    <NeededSheetsInput
-                      materialId={material.id}
-                      value={neededSheets}
-                    />
-                  </td>
+                <td className="py-4 text-gray-700">{item.orderCount}</td>
+              </tr>
+            ))}
 
-                  <td
-                    className={`py-4 font-bold ${
-                      balance < 0 ? "text-red-700" : "text-gray-900"
-                    }`}
-                  >
-                    {balance} units
-                  </td>
-
-                  <td className="py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${status.className}`}
-                    >
-                      {status.label}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-
-            {materials.length === 0 && (
+            {orderedItems.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-6 text-center text-gray-500">
-                  No stock materials found.
+                <td colSpan={4} className="py-6 text-center text-gray-500">
+                  Tiada item ditempah dijumpai.
                 </td>
               </tr>
             )}

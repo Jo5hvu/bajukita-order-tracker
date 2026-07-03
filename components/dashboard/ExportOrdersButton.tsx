@@ -29,17 +29,17 @@ export default function ExportOrdersButton({ orders }: ExportOrdersButtonProps) 
         .join("\n");
 
       return {
-        "Invoice Number": order.invoice_no,
-        "Invoice Open Date": order.order_date || "-",
-        "Invoice Due Date": addDays(order.order_date, 10),
-        "Phone Number": order.customer_phone,
+        "Nombor Invoice": order.invoice_no,
+        "Tarikh Invoice Dibuka": order.order_date || "-",
+        "Tarikh Due Invoice": addDays(order.order_date, 10),
+        "Nombor Telefon": order.customer_phone,
         Items: itemsText || "-",
-        "Total Pcs": itemSummary.totalQuantity || order.quantity || 0,
-        "Total Price (RM)": Number(itemSummary.totalAmount || order.total_amount || 0),
+        "Jumlah Pcs": itemSummary.totalQuantity || order.quantity || 0,
+        "Jumlah Harga (RM)": Number(itemSummary.totalAmount || order.total_amount || 0),
         Designer: order.designer_name || "-",
         Status: order.order_status || "-",
-        "Folder Name": order.folder_name || "-",
-        Remarks: order.remarks || "-",
+        "Nama Folder": order.folder_name || "-",
+        Catatan: order.remarks || "-",
       };
     });
 

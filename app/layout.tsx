@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Bajukita Order Tracker",
-  description: "Production tracker for Bajukita shirt printing orders",
+  title: "Order Tracker",
+  description: "Tracker production untuk tempahan baju Bajukita",
 };
 
 export default function RootLayout({
@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="ms" className="h-full antialiased">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
