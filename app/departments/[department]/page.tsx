@@ -4,8 +4,9 @@ import LogoBackground from "@/components/layout/LogoBackground";
 import DepartmentOrderBoard from "@/components/departments/DepartmentOrderBoard";
 import { supabase } from "@/lib/supabase";
 import { departments, getDepartmentConfig } from "@/lib/departmentWorkflow";
-import { designers } from "@/lib/options";
+import { fallbackDesigners, getActiveDesignerNames } from "@/lib/designers";
 import type { Order } from "@/types/order";
+import type { Designer } from "@/types/designer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -31,8 +32,16 @@ export default async function DepartmentPage({
     notFound();
   }
 
+  const { data: designersData } = await supabase
+    .from("designers")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  const designerRecords = (designersData || fallbackDesigners) as Designer[];
+  const designerNames = getActiveDesignerNames(designerRecords);
+
   const selectedDesigner =
-    config.key === "designer" && query?.designer && designers.includes(query.designer)
+    config.key === "designer" && query?.designer && designerNames.includes(query.designer)
       ? query.designer
       : "All";
   const isDesignerScreen = config.key === "designer";
@@ -47,10 +56,10 @@ export default async function DepartmentPage({
 
   return (
     <LogoBackground>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-4">
         <section
-          className={`rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 shadow-xl shadow-black/20 ${
-            isDesignerScreen ? "p-4" : "p-6"
+          className={`rounded-2xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 shadow-xl shadow-black/20 ${
+            isDesignerScreen ? "p-3" : "p-4"
           }`}
         >
           <Link href="/" className="text-sm font-semibold text-[#168A96]">
@@ -68,7 +77,7 @@ export default async function DepartmentPage({
               </p>
               <h1
                 className={`mt-1 font-bold text-gray-900 ${
-                  isDesignerScreen ? "text-2xl" : "text-3xl"
+                  isDesignerScreen ? "text-xl" : "text-2xl"
                 }`}
               >
                 {config.label}
@@ -87,7 +96,7 @@ export default async function DepartmentPage({
                 <Link
                   key={item.key}
                   href={`/departments/${item.key}`}
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                     item.key === config.key
                       ? "bg-[#073D4D] text-[#E6FFFA]"
                       : "bg-[#E7F2F0] text-[#073D4D]"
@@ -108,7 +117,7 @@ export default async function DepartmentPage({
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/departments/designer"
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                     selectedDesigner === "All"
                       ? "bg-[#073D4D] text-[#E6FFFA]"
                       : "bg-[#E7F2F0] text-[#073D4D]"
@@ -117,13 +126,13 @@ export default async function DepartmentPage({
                   Semua Designer
                 </Link>
 
-                {designers.map((designer) => (
+                {designerNames.map((designer) => (
                   <Link
                     key={designer}
                     href={`/departments/designer?designer=${encodeURIComponent(
                       designer
                     )}`}
-                    className={`rounded-full px-4 py-2 text-sm font-bold ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                       selectedDesigner === designer
                         ? "bg-[#073D4D] text-[#E6FFFA]"
                         : "bg-[#E7F2F0] text-[#073D4D]"
@@ -147,6 +156,7 @@ export default async function DepartmentPage({
             config={config}
             orders={orders}
             selectedDesigner={selectedDesigner}
+            designerNames={designerNames}
           />
         )}
       </div>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import FormInput from "@/components/forms/FormInput";
 import FormSelect from "@/components/forms/FormSelect";
-import { designers, shirtSizes } from "@/lib/options";
+import { shirtSizes } from "@/lib/options";
 import { generateFolderName } from "@/lib/orderUtils";
 import { extraSizePrices, getShirtUnitPrice } from "@/lib/shirtPricing";
 import { getMalayOptionLabel } from "@/lib/translations";
@@ -28,6 +28,7 @@ type SubmitAction = "save" | "save-and-excel";
 
 type OrderFormProps = {
   salesItems: SalesItem[];
+  designerNames: string[];
 };
 
 function getDefaultItem(salesItems: SalesItem[]): FormItem {
@@ -69,7 +70,10 @@ function calculateItem(item: FormItem, salesItems: SalesItem[]) {
   };
 }
 
-export default function OrderForm({ salesItems }: OrderFormProps) {
+export default function OrderForm({
+  salesItems,
+  designerNames,
+}: OrderFormProps) {
   const router = useRouter();
   const activeSalesItems = getActiveSalesItems(salesItems);
   const materialOptions = getSalesItemNames(activeSalesItems);
@@ -79,7 +83,7 @@ export default function OrderForm({ salesItems }: OrderFormProps) {
     invoice_no: "",
     customer_phone: "",
     product_type: "BAJU",
-    designer_name: "Nadiah",
+    designer_name: designerNames[0] || "",
     cutting_type: "Print baju",
     has_customer_design: false,
     is_urgent: false,
@@ -272,7 +276,7 @@ export default function OrderForm({ salesItems }: OrderFormProps) {
           <FormSelect
             label="Designer Ditugaskan"
             value={form.designer_name}
-            options={designers}
+            options={designerNames}
             onChange={(v) => updateField("designer_name", v)}
           />
 

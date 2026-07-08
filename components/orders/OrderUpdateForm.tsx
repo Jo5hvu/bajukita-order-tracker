@@ -11,7 +11,7 @@ import {
   paymentStatuses,
   printStatuses,
 } from "@/lib/options";
-import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getDepartmentStatuses } from "@/lib/departmentWorkflow";
 import { getMalayOptionLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 
@@ -47,17 +47,17 @@ export default function OrderUpdateForm({ order }: OrderUpdateFormProps) {
 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const actionStatuses = getDepartmentActionStatuses();
+  const statuses = getDepartmentStatuses();
   const legacyStatus =
     order.order_status &&
     order.order_status !== "Customer Unresponsive" &&
-    !actionStatuses.includes(order.order_status)
+    !statuses.includes(order.order_status)
       ? order.order_status
       : null;
   const statusOptions =
     legacyStatus
-      ? [legacyStatus, ...actionStatuses]
-      : actionStatuses;
+      ? [legacyStatus, ...statuses]
+      : statuses;
 
   function updateField(name: string, value: string) {
     setForm((prev) => ({ ...prev, [name]: value }));

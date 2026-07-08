@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import FormInput from "@/components/forms/FormInput";
 import FormSelect from "@/components/forms/FormSelect";
-import { designers, shirtSizes } from "@/lib/options";
+import { shirtSizes } from "@/lib/options";
 import { extraSizePrices, getShirtUnitPrice } from "@/lib/shirtPricing";
 import { normalizeOrderItems } from "@/lib/orderItems";
 import {
@@ -19,6 +19,7 @@ import type { SalesItem } from "@/types/salesItem";
 type FullOrderEditFormProps = {
   order: Order;
   salesItems: SalesItem[];
+  designerNames: string[];
 };
 
 type FormItem = {
@@ -71,6 +72,7 @@ function calculateItem(item: FormItem, salesItems: SalesItem[]) {
 export default function FullOrderEditForm({
   order,
   salesItems,
+  designerNames,
 }: FullOrderEditFormProps) {
   const router = useRouter();
   const initialItems = normalizeOrderItems(order);
@@ -85,7 +87,7 @@ export default function FullOrderEditForm({
     invoice_no: order.invoice_no || "",
     order_date: order.order_date || "",
     customer_phone: order.customer_phone || "",
-    designer_name: order.designer_name || "Nadiah",
+    designer_name: order.designer_name || designerNames[0] || "",
   });
 
   const [items, setItems] = useState<FormItem[]>(
@@ -247,7 +249,7 @@ export default function FullOrderEditForm({
         <FormSelect
           label="Designer"
           value={form.designer_name}
-          options={designers}
+          options={designerNames}
           onChange={(v) => updateField("designer_name", v)}
         />
       </div>

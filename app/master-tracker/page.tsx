@@ -3,27 +3,38 @@ import { supabase } from "@/lib/supabase";
 import type { Order } from "@/types/order";
 import LogoBackground from "@/components/layout/LogoBackground";
 import MasterTrackerTable from "@/components/orders/MasterTrackerTable";
+import { fallbackDesigners, getActiveDesignerNames } from "@/lib/designers";
+import type { Designer } from "@/types/designer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function MasterTrackerPage() {
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const [ordersResult, designersResult] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("designers")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  ]);
 
-  if (error) {
+  if (ordersResult.error) {
     return (
       <LogoBackground>
         <div className="mx-auto max-w-7xl">
-          <p className="text-red-600">Ralat memuatkan tempahan: {error.message}</p>
+          <p className="text-red-600">Ralat memuatkan tempahan: {ordersResult.error.message}</p>
         </div>
       </LogoBackground>
     );
   }
 
-  const orders = (data || []) as Order[];
+  const orders = (ordersResult.data || []) as Order[];
+  const designerRecords = (designersResult.data || fallbackDesigners) as Designer[];
+  const designerNames = getActiveDesignerNames(designerRecords);
 
   return (
     <LogoBackground>
@@ -42,7 +53,7 @@ export default async function MasterTrackerPage() {
           </p>
         </div>
 
-        <MasterTrackerTable orders={orders} />
+        <MasterTrackerTable orders={orders} designerNames={designerNames} />
       </div>
     </LogoBackground>
   );

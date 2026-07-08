@@ -3,17 +3,28 @@ import OrderForm from "@/components/orders/OrderForm";
 import LogoBackground from "@/components/layout/LogoBackground";
 import { supabase } from "@/lib/supabase";
 import { fallbackSalesItems } from "@/lib/salesItems";
+import { fallbackDesigners, getActiveDesignerNames } from "@/lib/designers";
 import type { SalesItem } from "@/types/salesItem";
+import type { Designer } from "@/types/designer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function NewOrderPage() {
-  const { data } = await supabase
-    .from("sales_items")
-    .select("*")
-    .order("item_name", { ascending: true });
-  const salesItems = (data || fallbackSalesItems) as SalesItem[];
+  const [salesItemsResult, designersResult] = await Promise.all([
+    supabase
+      .from("sales_items")
+      .select("*")
+      .order("item_name", { ascending: true }),
+    supabase
+      .from("designers")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  ]);
+  const salesItems = (salesItemsResult.data || fallbackSalesItems) as SalesItem[];
+  const designerRecords = (designersResult.data || fallbackDesigners) as Designer[];
+  const designerNames = getActiveDesignerNames(designerRecords);
 
   return (
     <LogoBackground>
@@ -32,7 +43,7 @@ export default async function NewOrderPage() {
           </p>
         </div>
 
-        <OrderForm salesItems={salesItems} />
+        <OrderForm salesItems={salesItems} designerNames={designerNames} />
       </div>
     </LogoBackground>
   );

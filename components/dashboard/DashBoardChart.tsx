@@ -1,5 +1,6 @@
 import type { Order } from "@/types/order";
 import { countWorkingDays, getOrderAgeStatus } from "@/lib/orderAgeUtils";
+import { isCompletedOrder } from "@/lib/orderStatusUtils";
 
 type DashboardChartsProps = {
   orders: Order[];
@@ -81,17 +82,9 @@ function BarStat({
 }
 
 export default function DashboardCharts({ orders }: DashboardChartsProps) {
-  const activeOrders = orders.filter(
-    (order) =>
-      order.order_status !== "Posted" &&
-      order.order_status !== "Delivered"
-  );
+  const activeOrders = orders.filter((order) => !isCompletedOrder(order));
 
-  const completedOrders = orders.filter(
-    (order) =>
-      order.order_status === "Posted" ||
-      order.order_status === "Delivered"
-  );
+  const completedOrders = orders.filter((order) => isCompletedOrder(order));
 
   const lateOrders = activeOrders.filter((order) => {
     const status = getOrderAgeStatus(order);

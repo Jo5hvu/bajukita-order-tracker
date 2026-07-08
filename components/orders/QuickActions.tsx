@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getDepartmentStatuses } from "@/lib/departmentWorkflow";
 import { getMalayLabel } from "@/lib/translations";
+import { isCompletedOrder } from "@/lib/orderStatusUtils";
 import type { Order } from "@/types/order";
 
 type QuickActionsProps = {
@@ -14,7 +15,7 @@ type QuickActionsProps = {
 export default function QuickActions({ order }: QuickActionsProps) {
   const router = useRouter();
   const [loadingStatus, setLoadingStatus] = useState("");
-  const actionStatuses = getDepartmentActionStatuses();
+  const statuses = getDepartmentStatuses();
 
   async function updateStatus(status: string) {
     setLoadingStatus(status);
@@ -24,11 +25,7 @@ export default function QuickActions({ order }: QuickActionsProps) {
       .update({
         order_status: status,
         completion_date:
-          (status === "Posted" ||
-            status === "Delivered" ||
-            status === "Production: Posted" ||
-            status === "Production: Delivered") &&
-          !order.completion_date
+          isCompletedOrder({ ...order, order_status: status }) && !order.completion_date
             ? new Date().toISOString().slice(0, 10)
             : order.completion_date,
       })
@@ -62,7 +59,7 @@ export default function QuickActions({ order }: QuickActionsProps) {
       </p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {actionStatuses.map((status) => (
+        {statuses.map((status) => (
           <button
             key={status}
             type="button"

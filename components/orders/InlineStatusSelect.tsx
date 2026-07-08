@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getDepartmentStatuses } from "@/lib/departmentWorkflow";
 import { getMalayLabel } from "@/lib/translations";
+import { isCompletedOrder } from "@/lib/orderStatusUtils";
 import type { Order } from "@/types/order";
 
 type InlineStatusSelectProps = {
@@ -48,17 +49,17 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
       : order.order_status || "";
   const [status, setStatus] = useState(initialStatus);
   const [updating, setUpdating] = useState(false);
-  const actionStatuses = getDepartmentActionStatuses();
+  const statuses = getDepartmentStatuses();
   const legacyStatus =
     order.order_status &&
     order.order_status !== "Customer Unresponsive" &&
-    !actionStatuses.includes(order.order_status)
+    !statuses.includes(order.order_status)
       ? order.order_status
       : null;
   const statusOptions =
     legacyStatus
-      ? [legacyStatus, ...actionStatuses]
-      : actionStatuses;
+      ? [legacyStatus, ...statuses]
+      : statuses;
 
   async function updateStatus(newStatus: string) {
     setStatus(newStatus);
@@ -71,13 +72,7 @@ export default function InlineStatusSelect({ order }: InlineStatusSelectProps) {
       order_status: newStatus,
     };
 
-    if (
-      (newStatus === "Posted" ||
-        newStatus === "Delivered" ||
-        newStatus === "Production: Posted" ||
-        newStatus === "Production: Delivered") &&
-      !order.completion_date
-    ) {
+    if (isCompletedOrder({ ...order, order_status: newStatus }) && !order.completion_date) {
       updateData.completion_date = new Date().toISOString().slice(0, 10);
     }
 

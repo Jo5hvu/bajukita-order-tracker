@@ -28,7 +28,12 @@ export function countWorkingDays(startDate: string | null) {
 }
 
 export function isCompletedOrder(order: Order) {
-  return order.order_status === "Posted" || order.order_status === "Delivered";
+  return (
+    order.order_status === "Posted" ||
+    order.order_status === "Delivered" ||
+    order.order_status === "Production: Posted" ||
+    order.order_status === "Production: Delivered"
+  );
 }
 
 export function getOrderAgeStatus(order: Order) {

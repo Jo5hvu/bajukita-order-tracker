@@ -1,5 +1,5 @@
 import type { Order } from "@/types/order";
-import { getOrderAgeStatus } from "@/lib/orderAgeUtils";
+import { getPrimaryOrderGroup } from "@/lib/orderStatusUtils";
 
 type DashboardCardsProps = {
   orders?: Order[];
@@ -11,43 +11,8 @@ type StatusGroup = {
   color: string;
 };
 
-function normalizeStatus(order: Order) {
-  return (order.order_status || "").trim().toLowerCase();
-}
-
-function isCompletedOrder(order: Order) {
-  const status = normalizeStatus(order);
-
-  return (
-    status === "posted" ||
-    status === "delivered" ||
-    status === "production: posted" ||
-    status === "production: delivered"
-  );
-}
-
-function isOnHoldOrder(order: Order) {
-  return normalizeStatus(order) === "customer on hold";
-}
-
-function isPriorityOrder(order: Order) {
-  const ageStatus = getOrderAgeStatus(order);
-
-  if (isCompletedOrder(order)) return false;
-  if (isOnHoldOrder(order)) return false;
-
-  return (
-    Boolean(order.is_urgent) ||
-    Boolean(order.has_customer_design) ||
-    ageStatus === "Overdue" ||
-    ageStatus === "Warning" ||
-    ageStatus === "Customer Urgent"
-  );
-}
-
 function getOrderGroups(orders: Order[]): StatusGroup[] {
   const groups = {
-    priority: 0,
     sales: 0,
     designer: 0,
     dtfPrint: 0,
@@ -55,58 +20,46 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
     postage: 0,
     onHold: 0,
     completed: 0,
+    other: 0,
   };
 
   orders.forEach((order) => {
-    // These counts are independent.
-    // One order can be counted in more than one category.
+    const group = getPrimaryOrderGroup(order);
 
-    if (isPriorityOrder(order)) {
-      groups.priority += 1;
-    }
-
-    const status = normalizeStatus(order);
-
-    if (status.startsWith("sales:")) {
+    if (group === "sales") {
       groups.sales += 1;
     }
 
-    if (status.startsWith("designer:")) {
+    if (group === "designer") {
       groups.designer += 1;
     }
 
-    if (status.startsWith("dtf:")) {
+    if (group === "dtfPrint") {
       groups.dtfPrint += 1;
     }
 
-    if (status.startsWith("production:")) {
+    if (group === "production") {
       groups.production += 1;
     }
 
-    if (
-      status === "production: ready for postage" ||
-      status === "production: posted" ||
-      status === "production: delivered"
-    ) {
+    if (group === "postage") {
       groups.postage += 1;
     }
 
-    if (isOnHoldOrder(order)) {
+    if (group === "onHold") {
       groups.onHold += 1;
     }
 
-    if (isCompletedOrder(order)) {
+    if (group === "completed") {
       groups.completed += 1;
     }
 
+    if (group === "other") {
+      groups.other += 1;
+    }
   });
 
   return [
-    {
-      label: "Keutamaan",
-      count: groups.priority,
-      color: "#ef4444",
-    },
     {
       label: "Sales",
       count: groups.sales,
@@ -141,6 +94,11 @@ function getOrderGroups(orders: Order[]): StatusGroup[] {
       label: "Selesai",
       count: groups.completed,
       color: "#22c55e",
+    },
+    {
+      label: "Lain-lain",
+      count: groups.other,
+      color: "#9ca3af",
     },
   ];
 }
@@ -180,7 +138,7 @@ export default function DashboardCards({ orders = [] }: DashboardCardsProps) {
           Ringkasan Status Tempahan
         </h2>
         <p className="text-sm text-gray-500">
-          Jumlah dipaparkan mengikut kategori. Keutamaan mungkin bertindih dengan status lain.
+          Setiap tempahan dikira sekali sahaja mengikut status semasa.
         </p>
       </div>
 

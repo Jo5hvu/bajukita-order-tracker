@@ -83,10 +83,10 @@ export default async function HomePage() {
             </Link>
 
             <Link
-              href="/items"
+              href="/admin"
               className="rounded-full border border-[#38A7B2]/40 bg-[#E6FFFA] px-5 py-3 text-center font-semibold text-[#073D4D] shadow-sm"
             >
-              Item Jualan
+              Admin
             </Link>
 
             <ExportOrdersButton orders={orders} />

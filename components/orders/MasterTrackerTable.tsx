@@ -5,13 +5,13 @@ import { useState } from "react";
 import type { Order } from "@/types/order";
 import { getOrderItemsSummary } from "@/lib/orderItems";
 import { getMalayLabel } from "@/lib/translations";
-import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
-import { designers } from "@/lib/options";
+import { getDepartmentStatuses } from "@/lib/departmentWorkflow";
 import InlineStatusSelect from "@/components/orders/InlineStatusSelect";
 import OrderAgeBadge from "@/components/orders/OrderAgeBadge";
 
 type MasterTrackerTableProps = {
   orders: Order[];
+  designerNames: string[];
 };
 
 function formatDate(value: string | null) {
@@ -44,12 +44,13 @@ function getSizeText(order: Order) {
 
 export default function MasterTrackerTable({
   orders,
+  designerNames,
 }: MasterTrackerTableProps) {
   const [searchValue, setSearchValue] = useState("");
   const [statusValue, setStatusValue] = useState("All");
   const [designerValue, setDesignerValue] = useState("All");
   const [labelValue, setLabelValue] = useState("All");
-  const actionStatuses = getDepartmentActionStatuses();
+  const statuses = getDepartmentStatuses();
 
   const search = searchValue.trim().toLowerCase();
   const filteredOrders = orders.filter((order) => {
@@ -111,7 +112,7 @@ export default function MasterTrackerTable({
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Status</option>
-          {actionStatuses.map((status) => (
+          {statuses.map((status) => (
             <option key={status} value={status}>
               {getMalayLabel(status)}
             </option>
@@ -124,7 +125,7 @@ export default function MasterTrackerTable({
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Designer</option>
-          {designers.map((designer) => (
+          {designerNames.map((designer) => (
             <option key={designer} value={designer}>
               {designer}
             </option>

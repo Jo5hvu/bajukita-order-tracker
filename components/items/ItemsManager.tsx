@@ -19,6 +19,9 @@ export default function ItemsManager({
   const [basePrice, setBasePrice] = useState("");
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState("");
+  const [editingId, setEditingId] = useState("");
+  const [editItemName, setEditItemName] = useState("");
+  const [editBasePrice, setEditBasePrice] = useState("");
   const [errorMessage, setErrorMessage] = useState(setupError || "");
 
   async function addItem(event: React.FormEvent<HTMLFormElement>) {
@@ -66,6 +69,51 @@ export default function ItemsManager({
       return;
     }
 
+    router.refresh();
+  }
+
+  function startEditing(item: SalesItem) {
+    setEditingId(item.id);
+    setEditItemName(item.item_name);
+    setEditBasePrice(String(item.base_price || ""));
+    setErrorMessage("");
+  }
+
+  function cancelEditing() {
+    setEditingId("");
+    setEditItemName("");
+    setEditBasePrice("");
+  }
+
+  async function updateItemDetails(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!editingId) return;
+
+    if (!editItemName.trim()) {
+      setErrorMessage("Sila masukkan nama item.");
+      return;
+    }
+
+    setUpdatingId(editingId);
+    setErrorMessage("");
+
+    const { error } = await supabase
+      .from("sales_items")
+      .update({
+        item_name: editItemName.trim(),
+        base_price: Number(editBasePrice || 0),
+      })
+      .eq("id", editingId);
+
+    setUpdatingId("");
+
+    if (error) {
+      setErrorMessage(error.message);
+      return;
+    }
+
+    cancelEditing();
     router.refresh();
   }
 
@@ -122,7 +170,16 @@ export default function ItemsManager({
           items={activeItems}
           actionLabel="Tidak Jual Lagi"
           updatingId={updatingId}
+          editingId={editingId}
+          editItemName={editItemName}
+          editBasePrice={editBasePrice}
+          editDisabled={Boolean(setupError)}
           onToggle={(item) => updateItemStatus(item, false)}
+          onEdit={startEditing}
+          onCancelEdit={cancelEditing}
+          onEditNameChange={setEditItemName}
+          onEditPriceChange={setEditBasePrice}
+          onSaveEdit={updateItemDetails}
         />
 
         <ItemList
@@ -131,7 +188,16 @@ export default function ItemsManager({
           items={inactiveItems}
           actionLabel="Jual Semula"
           updatingId={updatingId}
+          editingId={editingId}
+          editItemName={editItemName}
+          editBasePrice={editBasePrice}
+          editDisabled={Boolean(setupError)}
           onToggle={(item) => updateItemStatus(item, true)}
+          onEdit={startEditing}
+          onCancelEdit={cancelEditing}
+          onEditNameChange={setEditItemName}
+          onEditPriceChange={setEditBasePrice}
+          onSaveEdit={updateItemDetails}
         />
       </div>
     </section>
@@ -144,14 +210,32 @@ function ItemList({
   items,
   actionLabel,
   updatingId,
+  editingId,
+  editItemName,
+  editBasePrice,
+  editDisabled,
   onToggle,
+  onEdit,
+  onCancelEdit,
+  onEditNameChange,
+  onEditPriceChange,
+  onSaveEdit,
 }: {
   title: string;
   emptyText: string;
   items: SalesItem[];
   actionLabel: string;
   updatingId: string;
+  editingId: string;
+  editItemName: string;
+  editBasePrice: string;
+  editDisabled: boolean;
   onToggle: (item: SalesItem) => void;
+  onEdit: (item: SalesItem) => void;
+  onCancelEdit: () => void;
+  onEditNameChange: (value: string) => void;
+  onEditPriceChange: (value: string) => void;
+  onSaveEdit: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
   return (
     <div className="rounded-2xl border border-[#D7E6E4] bg-[#F7FBFA] p-4">
@@ -159,26 +243,78 @@ function ItemList({
 
       <div className="space-y-2">
         {items.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex-col gap-2 rounded-2xl bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div>
-              <p className="font-bold text-gray-900">{item.item_name}</p>
-              <p className="text-sm text-gray-500">
-                RM {Number(item.base_price || 0).toFixed(2)}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={updatingId === item.id}
-              onClick={() => onToggle(item)}
-              className="rounded-full border border-[#D7E6E4] bg-white px-4 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:opacity-60"
+          editingId === item.id ? (
+            <form
+              key={item.id}
+              onSubmit={onSaveEdit}
+              className="grid gap-2 rounded-2xl bg-white p-3 sm:grid-cols-[1fr_120px_auto_auto]"
             >
-              {updatingId === item.id ? "Mengemas kini..." : actionLabel}
-            </button>
-          </div>
+              <input
+                type="text"
+                value={editItemName}
+                onChange={(event) => onEditNameChange(event.target.value)}
+                className="rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
+              />
+
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={editBasePrice}
+                onChange={(event) => onEditPriceChange(event.target.value)}
+                className="rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
+              />
+
+              <button
+                type="submit"
+                disabled={updatingId === item.id || editDisabled}
+                className="rounded-full bg-[#073D4D] px-4 py-2 text-xs font-bold text-[#E6FFFA] disabled:opacity-60"
+              >
+                {updatingId === item.id ? "Menyimpan..." : "Simpan"}
+              </button>
+
+              <button
+                type="button"
+                disabled={updatingId === item.id}
+                onClick={onCancelEdit}
+                className="rounded-full border border-[#D7E6E4] bg-white px-4 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:opacity-60"
+              >
+                Batal
+              </button>
+            </form>
+          ) : (
+            <div
+              key={item.id}
+              className="flex flex-col gap-2 rounded-2xl bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <p className="font-bold text-gray-900">{item.item_name}</p>
+                <p className="text-sm text-gray-500">
+                  RM {Number(item.base_price || 0).toFixed(2)}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={updatingId === item.id || editDisabled}
+                  onClick={() => onEdit(item)}
+                  className="rounded-full border border-[#D7E6E4] bg-white px-4 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:opacity-60"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  disabled={updatingId === item.id}
+                  onClick={() => onToggle(item)}
+                  className="rounded-full border border-[#D7E6E4] bg-white px-4 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:opacity-60"
+                >
+                  {updatingId === item.id ? "Mengemas kini..." : actionLabel}
+                </button>
+              </div>
+            </div>
+          )
         ))}
 
         {items.length === 0 && (

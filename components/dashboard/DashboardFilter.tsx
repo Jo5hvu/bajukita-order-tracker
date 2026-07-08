@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { designers } from "@/lib/options";
-import { getDepartmentActionStatuses } from "@/lib/departmentWorkflow";
+import { getDepartmentStatuses } from "@/lib/departmentWorkflow";
 import { getMalayLabel } from "@/lib/translations";
 
 type DashboardFiltersProps = {
@@ -11,6 +10,7 @@ type DashboardFiltersProps = {
   status?: string;
   designer?: string;
   view?: string;
+  designerNames: string[];
 };
 
 const views = [
@@ -30,6 +30,7 @@ export default function DashboardFilters({
   search = "",
   status = "All",
   designer = "All",
+  designerNames,
 }: DashboardFiltersProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -39,7 +40,7 @@ export default function DashboardFilters({
   const [searchValue, setSearchValue] = useState(search);
   const [statusValue, setStatusValue] = useState(status);
   const [designerValue, setDesignerValue] = useState(designer);
-  const actionStatuses = getDepartmentActionStatuses();
+  const statuses = getDepartmentStatuses();
 
   const updateUrl = useCallback(
     ({
@@ -151,7 +152,7 @@ export default function DashboardFilters({
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Status</option>
-          {actionStatuses.map((item) => (
+          {statuses.map((item) => (
             <option key={item} value={item}>
               {getMalayLabel(item)}
             </option>
@@ -164,7 +165,7 @@ export default function DashboardFilters({
           className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Designer</option>
-          {designers.map((item) => (
+          {designerNames.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>

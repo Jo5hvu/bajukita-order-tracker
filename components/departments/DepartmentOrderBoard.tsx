@@ -10,7 +10,6 @@ import {
   filterDepartmentOrders,
   getDepartmentActionUpdates,
 } from "@/lib/departmentWorkflow";
-import { designers } from "@/lib/options";
 import { getMalayLabel } from "@/lib/translations";
 import type { Order } from "@/types/order";
 import OrderAgeBadge from "@/components/orders/OrderAgeBadge";
@@ -20,6 +19,7 @@ type DepartmentOrderBoardProps = {
   config: DepartmentConfig;
   orders: Order[];
   selectedDesigner?: string;
+  designerNames: string[];
 };
 
 function canRunAction(order: Order, action: DepartmentAction) {
@@ -36,10 +36,18 @@ function canRunAction(order: Order, action: DepartmentAction) {
   return true;
 }
 
+function countOrdersByStatus(orders: Order[], statuses: string[]) {
+  return statuses.map((status) => ({
+    status,
+    count: orders.filter((order) => order.order_status === status).length,
+  }));
+}
+
 export default function DepartmentOrderBoard({
   config,
   orders,
   selectedDesigner = "All",
+  designerNames,
 }: DepartmentOrderBoardProps) {
   const router = useRouter();
   const [updating, setUpdating] = useState("");
@@ -76,9 +84,27 @@ export default function DepartmentOrderBoard({
     [config, designerValue, orders, searchValue, statusValue]
   );
 
-  const totalDepartmentOrders = useMemo(
-    () => filterDepartmentOrders(orders, config).length,
+  const departmentOrders = useMemo(
+    () => filterDepartmentOrders(orders, config),
     [config, orders]
+  );
+
+  const summaryOrders = useMemo(
+    () =>
+      config.key === "designer" && selectedDesigner !== "All"
+        ? departmentOrders.filter(
+            (order) => order.designer_name === selectedDesigner
+          )
+        : departmentOrders,
+    [config.key, departmentOrders, selectedDesigner]
+  );
+
+  const totalDepartmentOrders = departmentOrders.length;
+  const totalSummaryOrders = summaryOrders.length;
+
+  const statusSummary = useMemo(
+    () => countOrdersByStatus(summaryOrders, config.queueStatuses),
+    [config.queueStatuses, summaryOrders]
   );
 
   function clearFilters() {
@@ -125,10 +151,10 @@ export default function DepartmentOrderBoard({
   }
 
   return (
-    <section className="rounded-3xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-6 shadow-xl shadow-black/20">
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <section className="rounded-2xl border border-[#D7E6E4]/30 bg-[#FFFFFF]/95 p-4 shadow-xl shadow-black/20">
+      <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-lg font-bold text-gray-900">
             {selectedDesigner !== "All"
               ? `Queue Designer ${selectedDesigner}`
               : `Queue ${config.shortLabel}`}
@@ -140,31 +166,62 @@ export default function DepartmentOrderBoard({
 
         <Link
           href="/orders/new"
-          className="rounded-full bg-[#073D4D] px-5 py-3 text-center text-sm font-bold text-[#E6FFFA] shadow-sm"
+          className="rounded-full bg-[#073D4D] px-4 py-2 text-center text-xs font-bold text-[#E6FFFA] shadow-sm"
         >
           Tambah Tempahan
         </Link>
       </div>
 
+      <div className="mb-5 rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] p-4">
+        <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-bold text-[#168A96]">
+              Ringkasan Status
+            </p>
+            <h3 className="text-xl font-bold text-gray-900">
+              {totalSummaryOrders} Tempahan
+            </h3>
+          </div>
+          <p className="text-sm text-gray-500">
+            Jumlah mengikut status dalam queue{" "}
+            {selectedDesigner !== "All" ? selectedDesigner : config.shortLabel}.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {statusSummary.map(({ status, count }) => (
+            <div
+              key={status}
+              className="rounded-xl border border-[#D7E6E4]/50 bg-white p-2.5"
+            >
+              <p className="text-xl font-bold text-[#073D4D]">{count}</p>
+              <p className="mt-1 text-xs font-semibold text-gray-500">
+                {getMalayLabel(status)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {errorMessage && (
-        <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+        <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">
           {errorMessage}
         </div>
       )}
 
-      <div className="mb-5 grid gap-3 md:grid-cols-4">
+      <div className="mb-4 grid gap-2 md:grid-cols-4">
         <input
           type="text"
           value={searchValue}
           onChange={(event) => setSearchValue(event.target.value)}
           placeholder="Cari invoice / telefon / pelanggan"
-          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
+          className="rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-xs font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         />
 
         <select
           value={statusValue}
           onChange={(event) => setStatusValue(event.target.value)}
-          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
+          className="rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-xs font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Status</option>
           {config.queueStatuses.map((status) => (
@@ -177,10 +234,10 @@ export default function DepartmentOrderBoard({
         <select
           value={designerValue}
           onChange={(event) => setDesignerValue(event.target.value)}
-          className="rounded-2xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-4 py-3 text-sm font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
+          className="rounded-xl border border-[#D7E6E4]/60 bg-[#F7FBFA] px-3 py-2 text-xs font-semibold text-[#073D4D] outline-none focus:border-[#168A96]"
         >
           <option value="All">Semua Designer</option>
-          {designers.map((designer) => (
+          {designerNames.map((designer) => (
             <option key={designer} value={designer}>
               {designer}
             </option>
@@ -190,7 +247,7 @@ export default function DepartmentOrderBoard({
         <button
           type="button"
           onClick={clearFilters}
-          className="rounded-2xl bg-[#D7E6E4] px-5 py-3 text-sm font-bold text-[#073D4D] hover:bg-[#D7E6E4]"
+          className="rounded-xl bg-[#D7E6E4] px-4 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#D7E6E4]"
         >
           Reset Filter
         </button>
@@ -199,14 +256,14 @@ export default function DepartmentOrderBoard({
       <div className="overflow-auto">
         <table className="w-full min-w-[1050px] text-left">
           <thead>
-            <tr className="border-b border-[#D7E6E4]/40 text-sm text-[#5F7376]">
-              <th className="py-3">Invoice</th>
-              <th className="py-3">Pelanggan</th>
-              <th className="py-3">Designer</th>
-              <th className="py-3">Status</th>
-              <th className="py-3">Hari</th>
-              <th className="py-3">Tindakan</th>
-              <th className="py-3">Buka</th>
+            <tr className="border-b border-[#D7E6E4]/40 text-xs text-[#5F7376]">
+              <th className="py-2">Invoice</th>
+              <th className="py-2">Pelanggan</th>
+              <th className="py-2">Designer</th>
+              <th className="py-2">Status</th>
+              <th className="py-2">Hari</th>
+              <th className="py-2">Tindakan</th>
+              <th className="py-2">Buka</th>
             </tr>
           </thead>
 
@@ -217,11 +274,11 @@ export default function DepartmentOrderBoard({
                 .filter(({ action }) => canRunAction(order, action));
 
               return (
-                <tr key={order.id} className="border-b border-[#D7E6E4]/35 text-sm">
-                  <td className="py-4 font-bold text-gray-900">
+                <tr key={order.id} className="border-b border-[#D7E6E4]/35 text-xs">
+                  <td className="py-2.5 font-bold text-gray-900">
                     {order.invoice_no}
                   </td>
-                  <td className="py-4 text-gray-700">
+                  <td className="py-2.5 text-gray-700">
                     <div className="flex flex-col">
                       <span>{order.customer_phone || "-"}</span>
                       <span className="text-xs text-gray-500">
@@ -229,16 +286,16 @@ export default function DepartmentOrderBoard({
                       </span>
                     </div>
                   </td>
-                  <td className="py-4 text-gray-700">
+                  <td className="py-2.5 text-gray-700">
                     {order.designer_name || "-"}
                   </td>
-                  <td className="py-4">
+                  <td className="py-2.5">
                     <StatusBadge label={order.order_status} />
                   </td>
-                  <td className="py-4">
+                  <td className="py-2.5">
                     <OrderAgeBadge order={order} />
                   </td>
-                  <td className="py-4">
+                  <td className="py-2.5">
                     <div className="flex flex-wrap gap-2">
                       {availableActions.map(({ action, index }) => {
                         const loading =
@@ -249,7 +306,7 @@ export default function DepartmentOrderBoard({
                             type="button"
                             disabled={loading}
                             onClick={() => runAction(order, index)}
-                            className="rounded-full border border-[#D7E6E4] bg-white px-3 py-2 text-xs font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                            className="rounded-full border border-[#D7E6E4] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#073D4D] hover:bg-[#E7F2F0] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                           >
                             {updating === `${order.id}:${action.nextStatus}`
                               ? "Mengemas kini..."
@@ -259,7 +316,7 @@ export default function DepartmentOrderBoard({
                       })}
                     </div>
                   </td>
-                  <td className="py-4">
+                  <td className="py-2.5">
                     <Link
                       href={`/orders/${order.id}`}
                       className="font-semibold text-[#168A96]"

@@ -206,6 +206,21 @@ export function getDepartmentActionStatuses() {
   return statuses;
 }
 
+export function getDepartmentStatuses() {
+  const statuses: string[] = [];
+
+  departments.forEach((department) => {
+    [...department.queueStatuses, ...department.actions.map((action) => action.nextStatus)]
+      .forEach((status) => {
+        if (!statuses.includes(status)) {
+          statuses.push(status);
+        }
+      });
+  });
+
+  return statuses;
+}
+
 export function filterDepartmentOrders(orders: Order[], config: DepartmentConfig) {
   return orders.filter((order) =>
     config.queueStatuses.includes(order.order_status || "")

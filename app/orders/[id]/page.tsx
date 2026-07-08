@@ -14,7 +14,13 @@ import CustomerDesignToggle from "@/components/orders/CustomerDesignToggle";
 import WorkflowProgress from "@/components/orders/WorkflowProgress";
 import { getOrderItemsSummary } from "@/lib/orderItems";
 import { fallbackSalesItems } from "@/lib/salesItems";
+import {
+  fallbackDesigners,
+  getActiveDesignerNames,
+  includeCurrentDesigner,
+} from "@/lib/designers";
 import type { SalesItem } from "@/types/salesItem";
+import type { Designer } from "@/types/designer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,13 +44,25 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
     notFound();
   }
 
-  const { data: salesItemsData } = await supabase
-    .from("sales_items")
-    .select("*")
-    .order("item_name", { ascending: true });
+  const [salesItemsResult, designersResult] = await Promise.all([
+    supabase
+      .from("sales_items")
+      .select("*")
+      .order("item_name", { ascending: true }),
+    supabase
+      .from("designers")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  ]);
 
   const order = data as Order;
-  const salesItems = (salesItemsData || fallbackSalesItems) as SalesItem[];
+  const salesItems = (salesItemsResult.data || fallbackSalesItems) as SalesItem[];
+  const designerRecords = (designersResult.data || fallbackDesigners) as Designer[];
+  const designerNames = includeCurrentDesigner(
+    getActiveDesignerNames(designerRecords),
+    order.designer_name
+  );
   const itemSummary = getOrderItemsSummary(order);
   const firstItem = itemSummary.firstItem;
 
@@ -145,7 +163,11 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
         <WorkflowProgress order={order} />
 
-        <FullOrderEditForm order={order} salesItems={salesItems} />
+        <FullOrderEditForm
+          order={order}
+          salesItems={salesItems}
+          designerNames={designerNames}
+        />
 
         <OrderUpdateForm order={order} />
 

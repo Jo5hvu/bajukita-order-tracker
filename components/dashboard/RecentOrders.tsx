@@ -7,100 +7,18 @@ import OrderAgeBadge from "@/components/orders/OrderAgeBadge";
 import InlineStatusSelect from "@/components/orders/InlineStatusSelect";
 import { getOrderAgeStatus } from "@/lib/orderAgeUtils";
 import { getOrderItemsSummary } from "@/lib/orderItems";
+import {
+  isCompletedOrder,
+  isOnHoldOrder,
+  isOrderInDashboardView,
+} from "@/lib/orderStatusUtils";
 
 type RecentOrdersProps = {
   orders: Order[];
 };
 
-function isCompletedOrder(order: Order) {
-  const status = (order.order_status || "").trim().toLowerCase();
-  return (
-    status === "posted" ||
-    status === "delivered" ||
-    status === "production: posted" ||
-    status === "production: delivered"
-  );
-}
-
-function isOnHoldOrder(order: Order) {
-  const status = (order.order_status || "").trim().toLowerCase();
-  return status === "customer on hold";
-}
-
-function orderStatusStartsWith(order: Order, prefix: string) {
-  return (order.order_status || "").trim().toLowerCase().startsWith(prefix);
-}
-
-function isPriorityOrder(order: Order) {
-  const ageStatus = getOrderAgeStatus(order);
-
-  return (
-    Boolean(order.has_customer_design) ||
-    Boolean(order.is_urgent) ||
-    ageStatus === "Overdue" ||
-    ageStatus === "Warning" ||
-    ageStatus === "Customer Urgent"
-  );
-}
-
 function filterOrdersByView(orders: Order[], view: string) {
-  if (view === "sales") {
-    return orders.filter((order) => orderStatusStartsWith(order, "sales:"));
-  }
-
-  if (view === "designer-work") {
-    return orders.filter((order) => orderStatusStartsWith(order, "designer:"));
-  }
-
-  if (view === "dtf-print") {
-    return orders.filter((order) => orderStatusStartsWith(order, "dtf:"));
-  }
-
-  if (view === "production") {
-    return orders.filter((order) =>
-      orderStatusStartsWith(order, "production:")
-    );
-  }
-
-  if (view === "postage") {
-    return orders.filter((order) => {
-      const status = (order.order_status || "").trim().toLowerCase();
-
-      return (
-        status === "production: ready for postage" ||
-        status === "production: posted" ||
-        status === "production: delivered"
-      );
-    });
-  }
-
-  if (view === "priority") {
-    return orders.filter(
-      (order) =>
-        !isCompletedOrder(order) &&
-        !isOnHoldOrder(order) &&
-        isPriorityOrder(order)
-    );
-  }
-
-  if (view === "on-hold") {
-    return orders.filter((order) => isOnHoldOrder(order));
-  }
-
-  if (view === "completed") {
-    return orders.filter((order) => isCompletedOrder(order));
-  }
-
-  if (view === "all") {
-    return orders;
-  }
-
-  // Default: Active
-  return orders.filter(
-    (order) =>
-      !isCompletedOrder(order) &&
-      !isOnHoldOrder(order)
-  );
+  return orders.filter((order) => isOrderInDashboardView(order, view));
 }
 
 function getOrderSortScore(order: Order) {
