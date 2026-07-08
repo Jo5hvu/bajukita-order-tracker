@@ -2,13 +2,27 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
 import type { SalesItem } from "@/types/salesItem";
 
 type ItemsManagerProps = {
   items: SalesItem[];
   setupError?: string;
 };
+
+async function requestAdminUpdate(url: string, options: RequestInit) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(result.error || "Admin update failed.");
+  }
+}
 
 export default function ItemsManager({
   items,
@@ -35,19 +49,21 @@ export default function ItemsManager({
     setSaving(true);
     setErrorMessage("");
 
-    const { error } = await supabase.from("sales_items").insert({
-      item_name: itemName.trim(),
-      base_price: Number(basePrice || 0),
-      is_active: true,
-    });
-
-    setSaving(false);
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate("/api/admin/sales-items", {
+        method: "POST",
+        body: JSON.stringify({
+          item_name: itemName.trim(),
+          base_price: Number(basePrice || 0),
+        }),
+      });
+    } catch (error) {
+      setSaving(false);
+      setErrorMessage(error instanceof Error ? error.message : "Gagal simpan item.");
       return;
     }
 
+    setSaving(false);
     setItemName("");
     setBasePrice("");
     router.refresh();
@@ -57,18 +73,18 @@ export default function ItemsManager({
     setUpdatingId(item.id);
     setErrorMessage("");
 
-    const { error } = await supabase
-      .from("sales_items")
-      .update({ is_active: isActive })
-      .eq("id", item.id);
-
-    setUpdatingId("");
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate(`/api/admin/sales-items/${item.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_active: isActive }),
+      });
+    } catch (error) {
+      setUpdatingId("");
+      setErrorMessage(error instanceof Error ? error.message : "Gagal kemas kini item.");
       return;
     }
 
+    setUpdatingId("");
     router.refresh();
   }
 
@@ -98,21 +114,21 @@ export default function ItemsManager({
     setUpdatingId(editingId);
     setErrorMessage("");
 
-    const { error } = await supabase
-      .from("sales_items")
-      .update({
-        item_name: editItemName.trim(),
-        base_price: Number(editBasePrice || 0),
-      })
-      .eq("id", editingId);
-
-    setUpdatingId("");
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate(`/api/admin/sales-items/${editingId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          item_name: editItemName.trim(),
+          base_price: Number(editBasePrice || 0),
+        }),
+      });
+    } catch (error) {
+      setUpdatingId("");
+      setErrorMessage(error instanceof Error ? error.message : "Gagal kemas kini item.");
       return;
     }
 
+    setUpdatingId("");
     cancelEditing();
     router.refresh();
   }

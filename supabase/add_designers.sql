@@ -21,17 +21,10 @@ to anon
 using (true);
 
 drop policy if exists "anon can insert designers" on public.designers;
-create policy "anon can insert designers"
-on public.designers for insert
-to anon
-with check (true);
-
 drop policy if exists "anon can update designers" on public.designers;
-create policy "anon can update designers"
-on public.designers for update
-to anon
-using (true)
-with check (true);
+
+-- Admin writes now go through authenticated Next.js route handlers using
+-- SUPABASE_SERVICE_ROLE_KEY. Anonymous users should only read this table.
 
 insert into public.designers (name, sort_order, is_active)
 values

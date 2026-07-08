@@ -43,6 +43,41 @@ function countOrdersByStatus(orders: Order[], statuses: string[]) {
   }));
 }
 
+const summaryColors = [
+  "#073D4D",
+  "#168A96",
+  "#26B6C6",
+  "#14b8a6",
+  "#5F7376",
+  "#eab308",
+  "#ef4444",
+];
+
+function buildSummaryGradient(
+  summary: { status: string; count: number }[],
+  total: number
+) {
+  if (total === 0) {
+    return "conic-gradient(#e5e7eb 0% 100%)";
+  }
+
+  let currentPercentage = 0;
+  const gradientParts = summary
+    .map((item, index) => ({ ...item, color: summaryColors[index % summaryColors.length] }))
+    .filter((item) => item.count > 0)
+    .map((item) => {
+      const percentage = (item.count / total) * 100;
+      const start = currentPercentage;
+      const end = currentPercentage + percentage;
+
+      currentPercentage = end;
+
+      return `${item.color} ${start}% ${end}%`;
+    });
+
+  return `conic-gradient(${gradientParts.join(", ")})`;
+}
+
 export default function DepartmentOrderBoard({
   config,
   orders,
@@ -105,6 +140,10 @@ export default function DepartmentOrderBoard({
   const statusSummary = useMemo(
     () => countOrdersByStatus(summaryOrders, config.queueStatuses),
     [config.queueStatuses, summaryOrders]
+  );
+  const summaryChartBackground = useMemo(
+    () => buildSummaryGradient(statusSummary, totalSummaryOrders),
+    [statusSummary, totalSummaryOrders]
   );
 
   function clearFilters() {
@@ -188,18 +227,45 @@ export default function DepartmentOrderBoard({
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {statusSummary.map(({ status, count }) => (
+        <div className="grid gap-4 lg:grid-cols-[170px_1fr] lg:items-center">
+          <div className="flex justify-center">
             <div
-              key={status}
-              className="rounded-xl border border-[#D7E6E4]/50 bg-white p-2.5"
+              className="flex h-36 w-36 items-center justify-center rounded-full"
+              style={{ background: summaryChartBackground }}
             >
-              <p className="text-xl font-bold text-[#073D4D]">{count}</p>
-              <p className="mt-1 text-xs font-semibold text-gray-500">
-                {getMalayLabel(status)}
-              </p>
+              <div className="flex h-20 w-20 flex-col items-center justify-center rounded-full bg-white">
+                <p className="text-2xl font-bold text-[#073D4D]">
+                  {totalSummaryOrders}
+                </p>
+                <p className="text-[10px] font-semibold text-gray-500">
+                  tempahan
+                </p>
+              </div>
             </div>
-          ))}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {statusSummary.map(({ status, count }, index) => (
+              <div
+                key={status}
+                className="rounded-xl border border-[#D7E6E4]/50 bg-white p-2.5"
+              >
+                <div className="mb-1 flex items-center gap-2">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      backgroundColor:
+                        summaryColors[index % summaryColors.length],
+                    }}
+                  />
+                  <p className="text-xl font-bold text-[#073D4D]">{count}</p>
+                </div>
+                <p className="text-xs font-semibold text-gray-500">
+                  {getMalayLabel(status)}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

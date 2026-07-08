@@ -2,13 +2,27 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
 import type { Designer } from "@/types/designer";
 
 type DesignersManagerProps = {
   designers: Designer[];
   setupError?: string;
 };
+
+async function requestAdminUpdate(url: string, options: RequestInit) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(result.error || "Admin update failed.");
+  }
+}
 
 export default function DesignersManager({
   designers,
@@ -35,19 +49,21 @@ export default function DesignersManager({
     setSaving(true);
     setErrorMessage("");
 
-    const { error } = await supabase.from("designers").insert({
-      name: name.trim(),
-      sort_order: Number(sortOrder || designers.length + 1),
-      is_active: true,
-    });
-
-    setSaving(false);
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate("/api/admin/designers", {
+        method: "POST",
+        body: JSON.stringify({
+          name: name.trim(),
+          sort_order: Number(sortOrder || designers.length + 1),
+        }),
+      });
+    } catch (error) {
+      setSaving(false);
+      setErrorMessage(error instanceof Error ? error.message : "Gagal simpan designer.");
       return;
     }
 
+    setSaving(false);
     setName("");
     setSortOrder("");
     router.refresh();
@@ -57,18 +73,18 @@ export default function DesignersManager({
     setUpdatingId(designer.id);
     setErrorMessage("");
 
-    const { error } = await supabase
-      .from("designers")
-      .update({ is_active: isActive })
-      .eq("id", designer.id);
-
-    setUpdatingId("");
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate(`/api/admin/designers/${designer.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_active: isActive }),
+      });
+    } catch (error) {
+      setUpdatingId("");
+      setErrorMessage(error instanceof Error ? error.message : "Gagal kemas kini designer.");
       return;
     }
 
+    setUpdatingId("");
     router.refresh();
   }
 
@@ -98,21 +114,21 @@ export default function DesignersManager({
     setUpdatingId(editingId);
     setErrorMessage("");
 
-    const { error } = await supabase
-      .from("designers")
-      .update({
-        name: editName.trim(),
-        sort_order: Number(editSortOrder || 0),
-      })
-      .eq("id", editingId);
-
-    setUpdatingId("");
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      await requestAdminUpdate(`/api/admin/designers/${editingId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: editName.trim(),
+          sort_order: Number(editSortOrder || 0),
+        }),
+      });
+    } catch (error) {
+      setUpdatingId("");
+      setErrorMessage(error instanceof Error ? error.message : "Gagal kemas kini designer.");
       return;
     }
 
+    setUpdatingId("");
     cancelEditing();
     router.refresh();
   }

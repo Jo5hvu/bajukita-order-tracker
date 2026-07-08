@@ -21,17 +21,10 @@ to anon
 using (true);
 
 drop policy if exists "anon can insert sales items" on public.sales_items;
-create policy "anon can insert sales items"
-on public.sales_items for insert
-to anon
-with check (true);
-
 drop policy if exists "anon can update sales items" on public.sales_items;
-create policy "anon can update sales items"
-on public.sales_items for update
-to anon
-using (true)
-with check (true);
+
+-- Admin writes now go through authenticated Next.js route handlers using
+-- SUPABASE_SERVICE_ROLE_KEY. Anonymous users should only read this table.
 
 insert into public.sales_items (item_name, base_price, is_active)
 values
